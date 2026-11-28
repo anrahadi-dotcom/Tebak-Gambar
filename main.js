@@ -1,0 +1,387 @@
+// Dummy gambar sementara. Ganti emoji ini dengan URL gambar milikmu nanti.
+const imageDeck = [
+  { face: '🍋', tone: '#f9f4d9', name: 'lemon' }, { face: '🍓', tone: '#f8e7e4', name: 'stroberi' },
+  { face: '🍊', tone: '#f9eadb', name: 'jeruk' }, { face: '🍇', tone: '#eee8f4', name: 'anggur' },
+  { face: '🍐', tone: '#edf2de', name: 'pir' }, { face: '🍒', tone: '#f4e5e4', name: 'ceri' },
+  { face: '🥝', tone: '#e8f0df', name: 'kiwi' }, { face: '🍉', tone: '#f7e9e3', name: 'semangka' },
+  { face: '🍍', tone: '#f4efd9', name: 'nanas' }, { face: '🥥', tone: '#eee9e0', name: 'kelapa' },
+  { face: '🫐', tone: '#e8eaf4', name: 'blueberry' }, { face: '🍑', tone: '#f7e8dd', name: 'persik' }
+];
+
+const board = document.querySelector('#board');
+const moveOutput = document.querySelector('#moves');
+const timeOutput = document.querySelector('#time');
+const pairOutput = document.querySelector('#pairs');
+const difficulty = document.querySelector('#difficulty');
+const aiDifficulty = document.querySelector('#aiDifficulty');
+const timeControl = document.querySelector('#timeControl');
+const winOverlay = document.querySelector('#winOverlay');
+const winMessage = document.querySelector('#winMessage');
+const turnStrip = document.querySelector('#turnStrip');
+const turnLabel = document.querySelector('#turnLabel');
+const scoreOne = document.querySelector('#scoreOne');
+const scoreTwo = document.querySelector('#scoreTwo');
+const scoreNameOne = document.querySelector('#scoreNameOne');
+const scoreNameTwo = document.querySelector('#scoreNameTwo');
+const timeOne = document.querySelector('#timeOne');
+const timeTwo = document.querySelector('#timeTwo');
+let firstCard = null;
+let locked = false;
+let moves = 0;
+let matched = 0;
+let seconds = 0;
+let timerId = null;
+let started = false;
+let gameMode = 'solo';
+let playerName = 'Kamu';
+let currentPlayer = 1;
+let scores = [0, 0];
+let playerTimes = [0, 0];
+let gameId = 0;
+let computerMemory = new Map();
+let gameOver = false;
+
+const menuTips = {
+  solo: {
+    easy: 'Santai saja: buka dua kartu dan ingat posisi gambarnya.',
+    normal: 'Ingat posisi kartu yang sudah terbuka agar langkahmu lebih hemat.',
+    hard: 'Ada 24 kartu. Perhatikan posisi setiap gambar sebelum memilih lagi.'
+  },
+  local: {
+    easy: 'Kumpulkan pasangan terbanyak. Kalau tebakan meleset, giliran temanmu.',
+    normal: 'Ingat kartu yang dibuka temanmu untuk membantu giliran berikutnya.',
+    hard: 'Banyak kartu berarti banyak peluang mengingat pilihan temanmu.'
+  },
+  computer: {
+    easy: 'Komputer mengingat kartu yang pernah terbuka. Manfaatkan ingatanmu juga.',
+    normal: 'Perhatikan kartu yang dibuka komputer, lalu cari pasangan saat giliranmu.',
+    hard: 'Di antara 24 kartu, ingat posisi yang sudah diketahui sebelum giliran berganti.'
+  }
+};
+
+function shuffle(items) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function formatTime(value) {
+  const mins = Math.floor(value / 60).toString().padStart(2, '0');
+  const secs = (value % 60).toString().padStart(2, '0');
+  return `${mins}:${secs}`;
+}
+
+function getTimeLimit() {
+  return { flash: 60, rush: 180, focus: 600 }[timeControl.value] || 180;
+}
+
+function startTimer() {
+  if (started) return;
+  started = true;
+  timerId = window.setInterval(() => {
+    seconds += 1;
+    if (gameMode !== 'solo') {
+      if (gameMode === 'computer') {
+        playerTimes[currentPlayer - 1] = Math.max(0, playerTimes[currentPlayer - 1] - 1);
+        if (playerTimes[currentPlayer - 1] === 0) {
+          timeOutput.textContent = formatTime(seconds);
+          updateTurnDisplay();
+          window.clearInterval(timerId);
+          finishGame(currentPlayer === 1 ? 2 : 1);
+          return;
+        }
+      } else {
+        playerTimes[currentPlayer - 1] += 1;
+      }
+      updateTurnDisplay();
+    }
+    timeOutput.textContent = formatTime(seconds);
+  }, 1000);
+}
+
+function handleCardClick(event) {
+  if (gameOver) return;
+  if (gameMode === 'computer' && currentPlayer === 2) return;
+  pickCard(event.currentTarget);
+}
+
+function pickCard(card) {
+  if (gameOver || locked || card === firstCard || card.classList.contains('is-matched')) return;
+  startTimer();
+  computerMemory.set(card.dataset.cardId, card.dataset.name);
+  card.classList.add('is-flipped');
+  card.setAttribute('aria-pressed', 'true');
+
+  if (!firstCard) {
+    firstCard = card;
+    return;
+  }
+
+  moves += 1;
+  moveOutput.textContent = moves.toString().padStart(2, '0');
+  const isMatch = firstCard.dataset.name === card.dataset.name;
+
+  if (isMatch) {
+    firstCard.classList.add('is-matched');
+    card.classList.add('is-matched');
+    firstCard.setAttribute('aria-label', `Pasangan ${card.dataset.name}, ditemukan`);
+    card.setAttribute('aria-label', `Pasangan ${card.dataset.name}, ditemukan`);
+    matched += 1;
+    pairOutput.textContent = `${matched} / ${Number(difficulty.value === 'easy' ? 6 : difficulty.value === 'hard' ? 12 : 8)}`;
+    if (gameMode !== 'solo') {
+      scores[currentPlayer - 1] += 1;
+      updateTurnDisplay();
+    }
+    firstCard = null;
+    if (matched === Number(pairOutput.textContent.split(' / ')[1])) {
+      finishGame();
+    } else if (gameMode === 'computer' && currentPlayer === 2) {
+      runComputerTurn(gameId);
+    }
+  } else {
+    locked = true;
+    const previous = firstCard;
+    firstCard = null;
+    const thisGame = gameId;
+    window.setTimeout(() => {
+      if (thisGame !== gameId || gameOver) return;
+      previous.classList.remove('is-flipped');
+      card.classList.remove('is-flipped');
+      previous.setAttribute('aria-pressed', 'false');
+      card.setAttribute('aria-pressed', 'false');
+      locked = false;
+      if (gameMode !== 'solo') switchTurn();
+    }, 850);
+  }
+}
+
+function playerLabel(player) {
+  if (player === 1) return playerName;
+  return gameMode === 'computer' ? 'Komputer' : 'Pemain 2';
+}
+
+function updateTurnDisplay() {
+  if (gameMode === 'solo') {
+    turnStrip.hidden = true;
+    return;
+  }
+  turnStrip.hidden = false;
+  turnLabel.textContent = `Giliran: ${playerLabel(currentPlayer)}`;
+  scoreNameOne.textContent = playerLabel(1);
+  scoreNameTwo.textContent = playerLabel(2);
+  scoreOne.textContent = String(scores[0]);
+  scoreTwo.textContent = String(scores[1]);
+  const clockLabel = gameMode === 'computer' ? 'SISA' : '⏱';
+  timeOne.textContent = `${clockLabel} ${formatTime(playerTimes[0])}`;
+  timeTwo.textContent = `${clockLabel} ${formatTime(playerTimes[1])}`;
+  turnStrip.dataset.player = String(currentPlayer);
+}
+
+function updateMenuTip() {
+  let tip = menuTips[gameMode]?.[difficulty.value] || menuTips.solo.normal;
+  if (gameMode === 'computer') {
+    const skill = { easy: 'Santai', medium: 'Seimbang', hard: 'Pintar' }[aiDifficulty.value];
+    const clock = { flash: 'Flash 1 menit', rush: 'Rush 3 menit', focus: 'Focus 10 menit' }[timeControl.value];
+    tip += ` AI ${skill.toLowerCase()} · ${clock}.`;
+  }
+  document.querySelector('#menuTipText').textContent = tip;
+}
+
+function switchTurn() {
+  if (gameOver) return;
+  currentPlayer = currentPlayer === 1 ? 2 : 1;
+  updateTurnDisplay();
+  if (gameMode === 'computer' && currentPlayer === 2) runComputerTurn(gameId);
+}
+
+function runComputerTurn(thisGame) {
+  const hiddenCards = [...board.querySelectorAll('.card:not(.is-flipped):not(.is-matched)')];
+  if (thisGame !== gameId || gameOver || hiddenCards.length < 2) return;
+  const useMemory = aiDifficulty.value === 'hard' || (aiDifficulty.value === 'medium' && Math.random() < 0.65);
+  let first;
+  let rememberedSecond;
+  for (let i = 0; useMemory && i < hiddenCards.length && !rememberedSecond; i += 1) {
+    const rememberedName = computerMemory.get(hiddenCards[i].dataset.cardId);
+    if (!rememberedName) continue;
+    rememberedSecond = hiddenCards.slice(i + 1).find((card) => computerMemory.get(card.dataset.cardId) === rememberedName);
+    if (rememberedSecond) first = hiddenCards[i];
+  }
+  if (!first) first = hiddenCards[Math.floor(Math.random() * hiddenCards.length)];
+  window.setTimeout(() => {
+    if (thisGame !== gameId || gameOver || currentPlayer !== 2) return;
+    pickCard(first);
+    const remaining = [...board.querySelectorAll('.card:not(.is-flipped):not(.is-matched)')];
+    const rememberedMatch = useMemory
+      ? remaining.find((card) => computerMemory.get(card.dataset.cardId) === first.dataset.name)
+      : null;
+    const second = rememberedMatch || rememberedSecond || remaining[Math.floor(Math.random() * remaining.length)];
+    if (!second) return;
+    window.setTimeout(() => {
+      if (thisGame !== gameId || gameOver || currentPlayer !== 2) return;
+      pickCard(second);
+    }, 650);
+  }, 650);
+}
+
+function finishGame(timeoutWinner = null) {
+  window.clearInterval(timerId);
+  gameOver = true;
+  if (gameMode === 'solo') {
+    winMessage.textContent = `Selesai dalam ${moves} langkah dan ${formatTime(seconds)}. Mau coba lagi?`;
+  } else if (timeoutWinner) {
+    winMessage.textContent = `Waktu ${playerLabel(currentPlayer)} habis. ${playerLabel(timeoutWinner)} menang! Skor ${scores[0]} – ${scores[1]}.`;
+  } else {
+    const winner = scores[0] === scores[1] ? 'Seri!' : `${playerLabel(scores[0] > scores[1] ? 1 : 2)} menang!`;
+    winMessage.textContent = `${winner} Skor ${scores[0]} – ${scores[1]} · ${formatTime(seconds)}.`;
+  }
+  winOverlay.hidden = false;
+  document.querySelector('#playAgain').focus();
+}
+
+function newGame() {
+  gameId += 1;
+  window.clearInterval(timerId);
+  timerId = null;
+  firstCard = null;
+  locked = false;
+  moves = 0;
+  matched = 0;
+  seconds = 0;
+  started = false;
+  gameOver = false;
+  currentPlayer = 1;
+  scores = [0, 0];
+  playerTimes = gameMode === 'computer' ? [getTimeLimit(), getTimeLimit()] : [0, 0];
+  computerMemory = new Map();
+  winOverlay.hidden = true;
+  moveOutput.textContent = '00';
+  timeOutput.textContent = '00:00';
+
+  const pairCount = difficulty.value === 'easy' ? 6 : difficulty.value === 'hard' ? 12 : 8;
+  const cards = shuffle(imageDeck.slice(0, pairCount).flatMap((item, index) => [
+    { ...item, id: `${index}-a` }, { ...item, id: `${index}-b` }
+  ]));
+
+  board.dataset.size = difficulty.value;
+  board.innerHTML = '';
+  pairOutput.textContent = `0 / ${pairCount}`;
+  updateTurnDisplay();
+
+  cards.forEach((item, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'card';
+    button.dataset.name = item.name;
+    button.dataset.cardId = item.id;
+    button.setAttribute('aria-label', `Kartu ${index + 1}, tertutup`);
+    button.setAttribute('aria-pressed', 'false');
+    const picture = item.src
+      ? `<img class="card-image" src="${item.src}" alt="">`
+      : `<span class="card-emoji">${item.face}</span>`;
+    button.innerHTML = `<span class="card-inner"><span class="card-face card-back" aria-hidden="true"></span><span class="card-face card-front" style="--tone:${item.tone}" aria-hidden="true">${picture}</span></span>`;
+    button.addEventListener('click', handleCardClick);
+    board.append(button);
+  });
+}
+
+document.querySelector('#restart').addEventListener('click', newGame);
+document.querySelector('#playAgain').addEventListener('click', newGame);
+difficulty.addEventListener('change', () => {
+  newGame();
+  updateMenuTip();
+});
+aiDifficulty.addEventListener('change', updateMenuTip);
+timeControl.addEventListener('change', updateMenuTip);
+
+const loginForm = document.querySelector('#loginForm');
+const nameInput = document.querySelector('#nameInput');
+const passwordInput = document.querySelector('#passwordInput');
+const loginError = document.querySelector('#loginError');
+loginForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const enteredName = nameInput.value.trim();
+  if (!enteredName || !passwordInput.value) {
+    loginError.textContent = 'Isi nama dan password dulu ya.';
+    return;
+  }
+
+  playerName = enteredName;
+  document.querySelector('#playerGreeting').textContent = `HAI, ${playerName.toLocaleUpperCase('id-ID')}! SIAP BERMAIN?`;
+  document.querySelector('#loginGate').hidden = true;
+  document.querySelector('#gameApp').hidden = false;
+  document.querySelector('#mainMenu').hidden = false;
+  document.querySelector('#gameScreen').hidden = true;
+  document.querySelector('#menuSettings').hidden = true;
+  document.querySelector('#menuPlaceholder').hidden = false;
+  document.querySelector('#computerSettings').hidden = true;
+  gameMode = 'solo';
+  updateMenuTip();
+  gameModeOptions.forEach((item) => {
+    item.classList.remove('is-selected');
+    item.setAttribute('aria-pressed', 'false');
+  });
+  passwordInput.value = '';
+  document.querySelector('#startGame').focus();
+});
+loginForm.addEventListener('input', () => { loginError.textContent = ''; });
+
+const mainMenu = document.querySelector('#mainMenu');
+const gameScreen = document.querySelector('#gameScreen');
+const modeOptions = [...document.querySelectorAll('.mode-option')];
+const gameModeOptions = [...document.querySelectorAll('.play-mode')];
+gameModeOptions.forEach((option) => {
+  option.addEventListener('click', () => {
+    gameMode = option.dataset.gameMode;
+    updateMenuTip();
+    document.querySelector('#menuSettings').hidden = false;
+    document.querySelector('#menuPlaceholder').hidden = true;
+    document.querySelector('#computerSettings').hidden = gameMode !== 'computer';
+    gameModeOptions.forEach((item) => {
+      const selected = item === option;
+      item.classList.toggle('is-selected', selected);
+      item.setAttribute('aria-pressed', String(selected));
+    });
+  });
+});
+
+modeOptions.forEach((option) => {
+  option.addEventListener('click', () => {
+    difficulty.value = option.dataset.mode;
+    updateMenuTip();
+    modeOptions.forEach((item) => {
+      const selected = item === option;
+      item.classList.toggle('is-selected', selected);
+      item.setAttribute('aria-pressed', String(selected));
+    });
+  });
+});
+
+document.querySelector('#startGame').addEventListener('click', () => {
+  newGame();
+  mainMenu.hidden = true;
+  gameScreen.hidden = false;
+  document.querySelector('#board .card')?.focus();
+});
+
+document.querySelector('#backToMenu').addEventListener('click', () => {
+  window.clearInterval(timerId);
+  timerId = null;
+  mainMenu.hidden = false;
+  gameScreen.hidden = true;
+  modeOptions.forEach((item) => {
+    const selected = item.dataset.mode === difficulty.value;
+    item.classList.toggle('is-selected', selected);
+    item.setAttribute('aria-pressed', String(selected));
+  });
+  gameModeOptions.forEach((item) => {
+    const selected = item.dataset.gameMode === gameMode;
+    item.classList.toggle('is-selected', selected);
+    item.setAttribute('aria-pressed', String(selected));
+  });
+  document.querySelector('#startGame').focus();
+});
+
+newGame();

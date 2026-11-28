@@ -1,11 +1,115 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f4ec">
+  <title>Pasangan — Memory Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
 </head>
 <body>
-    
+  <section class="login-gate" id="loginGate" aria-labelledby="loginTitle">
+    <form class="login-card" id="loginForm">
+      <a class="brand login-brand" href="#" aria-label="Pasangan"><span class="brand-mark">✳</span> pasangan<span class="brand-dot">.</span></a>
+      <p class="eyebrow">AREA TERKUNCI <span>—</span> 01</p>
+      <h1 id="loginTitle">Satu langkah<br><span>sebelum bermain.</span></h1>
+      <p class="login-copy">Masukkan password untuk membuka permainan memory.</p>
+      <label class="password-label" for="nameInput">NAMA</label>
+      <input id="nameInput" name="name" type="text" autocomplete="name" placeholder="Nama kamu" required autofocus>
+      <label class="password-label password-label-spaced" for="passwordInput">PASSWORD</label>
+      <input id="passwordInput" name="password" type="password" autocomplete="current-password" placeholder="Buat password bebas" required>
+      <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
+      <button class="login-submit" type="submit">Masuk ke game <span aria-hidden="true">↗</span></button>
+      <p class="login-footnote">Password hanya untuk sesi ini dan tidak disimpan.</p>
+    </form>
+    <span class="login-caption">PASANGAN · LATIHAN OTAK HARI INI</span>
+  </section>
+
+  <main class="app-shell" id="gameApp" hidden>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Pasangan, beranda"><span class="brand-mark">✳</span> pasangan<span class="brand-dot">.</span></a>
+      <div class="top-note"><span class="live-dot"></span> <span id="playerGreeting">LATIHAN OTAK HARI INI</span></div>
+    </header>
+
+    <section class="main-menu" id="mainMenu" aria-labelledby="menuTitle">
+      <p class="eyebrow">MENU UTAMA <span>—</span> PILIH PERMAINANMU</p>
+      <div class="menu-layout">
+        <div class="menu-choice-column">
+          <h1 id="menuTitle">Siap menguji<br><span>daya ingatmu?</span></h1>
+          <p class="intro-copy">Pilih cara bermain yang kamu mau.</p>
+          <div class="mode-heading"><span class="stat-label">PILIH CARA BERMAIN</span><span class="key-icon">✦</span></div>
+          <div class="mode-list game-mode-list" role="group" aria-label="Mode permainan">
+            <button class="play-mode" type="button" data-game-mode="solo" aria-pressed="false"><span class="mode-icon">◉</span><span class="mode-name">Main sendiri<small class="mode-subtitle">Cari semua pasangan</small></span><span class="mode-arrow">↗</span></button>
+            <button class="play-mode" type="button" data-game-mode="local" aria-pressed="false"><span class="mode-icon">♧</span><span class="mode-name">Dengan teman<small class="mode-subtitle">Gantian di perangkat yang sama</small></span><span class="mode-arrow">↗</span></button>
+            <button class="play-mode" type="button" data-game-mode="computer" aria-pressed="false"><span class="mode-icon">✳</span><span class="mode-name">Lawan komputer<small class="mode-subtitle">Tantang komputer bergiliran</small></span><span class="mode-arrow">↗</span></button>
+          </div>
+        </div>
+        <div class="menu-settings" id="menuSettings" hidden>
+          <div class="mode-heading"><span class="stat-label">PILIH TINGKAT KESULITAN</span><span class="key-icon">✳</span></div>
+          <div class="mode-list" role="group" aria-label="Tingkat kesulitan">
+            <button class="mode-option" type="button" data-mode="easy" aria-pressed="false"><span class="mode-icon">☁</span><span class="mode-name">Santai<small>12 kartu · 6 pasangan</small></span><span class="mode-arrow">↗</span></button>
+            <button class="mode-option is-selected" type="button" data-mode="normal" aria-pressed="true"><span class="mode-icon">✳</span><span class="mode-name">Normal<small>16 kartu · 8 pasangan</small></span><span class="mode-arrow">↗</span></button>
+            <button class="mode-option" type="button" data-mode="hard" aria-pressed="false"><span class="mode-icon">✦</span><span class="mode-name">Tantangan<small>24 kartu · 12 pasangan</small></span><span class="mode-arrow">↗</span></button>
+          </div>
+          <div class="computer-settings" id="computerSettings" hidden>
+            <div class="mode-heading"><span class="stat-label">PENGATURAN LAWAN KOMPUTER</span><span class="key-icon">⚙</span></div>
+            <label class="setting-field" for="aiDifficulty"><span>Kesulitan AI</span>
+              <select id="aiDifficulty"><option value="easy">Santai</option><option value="medium" selected>Seimbang</option><option value="hard">Pintar</option></select>
+            </label>
+            <label class="setting-field" for="timeControl"><span>Kontrol waktu</span>
+              <select id="timeControl"><option value="flash">Flash · 1 menit</option><option value="rush" selected>Rush · 3 menit</option><option value="focus">Focus · 10 menit</option></select>
+            </label>
+          </div>
+          <button class="menu-start" id="startGame" type="button">Mulai bermain <span aria-hidden="true">→</span></button>
+          <div class="menu-tip" id="menuTip" aria-live="polite"><span class="menu-tip-label">TIPS BUAT KAMU</span><p id="menuTipText">Ingat posisi kartu yang sudah terbuka.</p></div>
+        </div>
+        <div class="menu-placeholder" id="menuPlaceholder" aria-live="polite"><span class="placeholder-mark">✳</span><strong>Pilih cara bermain</strong><p>Pengaturan permainan akan muncul di sini.</p></div>
+      </div>
+    </section>
+
+    <div id="gameScreen" hidden>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">PERMAINAN MEMORI <span>—</span> 01</p>
+      <h1 id="page-title">Ingat baik-baik.<br><span>Temukan pasangannya.</span></h1>
+      <p class="intro-copy">Buka kartu, hafalkan gambarnya, lalu cari dua yang sama.</p>
+    </section>
+
+    <section class="game-panel" aria-label="Permainan memory">
+      <div class="game-toolbar">
+        <div class="stats" aria-live="polite">
+          <div class="stat"><span class="stat-label">LANGKAH</span><strong id="moves">00</strong></div>
+          <span class="stat-divider"></span>
+          <div class="stat"><span class="stat-label">WAKTU TOTAL</span><strong id="time">00:00</strong></div>
+        </div>
+        <div class="controls">
+          <button class="menu-back" id="backToMenu" type="button" aria-label="Kembali ke menu">← Menu</button>
+          <label class="difficulty-wrap" for="difficulty"><span class="sr-only">Pilih tingkat kesulitan</span>
+            <select id="difficulty"><option value="easy">Santai · 12 kartu</option><option value="normal" selected>Normal · 16 kartu</option><option value="hard">Tantangan · 24 kartu</option></select>
+          </label>
+          <button class="restart" id="restart" type="button"><span aria-hidden="true">↻</span> Mulai ulang</button>
+        </div>
+      </div>
+
+      <div class="turn-strip" id="turnStrip" aria-live="polite" hidden>
+        <span class="turn-label" id="turnLabel">Giliran kamu</span>
+        <span class="score-chip"><span id="scoreNameOne">Kamu</span><strong id="scoreOne">0</strong><small class="score-time" id="timeOne">⏱ 00:00</small></span>
+        <span class="score-chip"><span id="scoreNameTwo">Komputer</span><strong id="scoreTwo">0</strong><small class="score-time" id="timeTwo">⏱ 00:00</small></span>
+      </div>
+
+      <div id="board" class="board" aria-label="Papan kartu"></div>
+      <div class="game-footer"><span><span class="key-icon">✦</span> Pasangan ditemukan <strong id="pairs">0 / 8</strong></span><span class="footer-hint">Pilih dua kartu untuk mencocokkan</span></div>
+    </section>
+
+    <footer class="page-footer"><span>DIBUAT UNTUK MELATIH INGATAN</span><span>AMBIL NAPAS · FOKUS · MAIN</span></footer>
+    </div>
+  </main>
+
+  <div class="win-overlay" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden>
+    <div class="win-card"><span class="win-sparkle">✳</span><p class="eyebrow">KEREN BANGET!</p><h2 id="winTitle">Semua ketemu.</h2><p id="winMessage">Kamu menyelesaikan permainan.</p><button id="playAgain" class="restart" type="button">Main lagi <span aria-hidden="true">↗</span></button></div>
+  </div>
 </body>
 </html>
