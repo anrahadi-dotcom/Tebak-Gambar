@@ -20,6 +20,7 @@ const winMessage = document.querySelector('#winMessage');
 const winTitle = document.querySelector('#winTitle');
 const winEyebrow = document.querySelector('#winEyebrow');
 const winSparkle = document.querySelector('#winSparkle');
+const feedbackToast = document.querySelector('#feedbackToast');
 const turnStrip = document.querySelector('#turnStrip');
 const turnLabel = document.querySelector('#turnLabel');
 const scoreOne = document.querySelector('#scoreOne');
@@ -43,6 +44,27 @@ let playerTimes = [0, 0];
 let gameId = 0;
 let computerMemory = new Map();
 let gameOver = false;
+let computerThinking = false;
+let inputBlockedUntil = 0;
+let feedbackTimer = null;
+
+function showFeedback(message, type) {
+  if (!feedbackToast) return;
+  window.clearTimeout(feedbackTimer);
+  feedbackToast.textContent = message;
+  feedbackToast.className = `feedback-toast is-visible ${type}`;
+  feedbackTimer = window.setTimeout(() => feedbackToast.classList.remove('is-visible'), 1100);
+}
+
+function flipCard(card, flipped) {
+  const wasFlipped = card.classList.contains('is-flipped');
+  if (wasFlipped === flipped) return;
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    inputBlockedUntil = Math.max(inputBlockedUntil, Date.now() + 300);
+  }
+  card.classList.toggle('is-flipped', flipped);
+  card.setAttribute('aria-pressed', String(flipped));
+}
 
 const menuTips = {
   solo: {
@@ -112,11 +134,10 @@ function handleCardClick(event) {
 }
 
 function pickCard(card) {
-  if (gameOver || locked || card === firstCard || card.classList.contains('is-matched')) return;
+  if (gameOver || locked || Date.now() < inputBlockedUntil || card === firstCard || card.classList.contains('is-matched')) return;
   startTimer();
   computerMemory.set(card.dataset.cardId, card.dataset.name);
-  card.classList.add('is-flipped');
-  card.setAttribute('aria-pressed', 'true');
+  flipCard(card, true);
 
   if (!firstCard) {
     firstCard = card;
@@ -133,6 +154,9 @@ function pickCard(card) {
     firstCard.setAttribute('aria-label', `Pasangan ${card.dataset.name}, ditemukan`);
     card.setAttribute('aria-label', `Pasangan ${card.dataset.name}, ditemukan`);
     matched += 1;
+    firstCard.classList.add('is-match-pop');
+    card.classList.add('is-match-pop');
+    showFeedback(gameMode === 'solo' ? 'Pasangan ditemukan!' : 'MATCH! +1 poin', 'match');
     pairOutput.textContent = `${matched} / ${Number(difficulty.value === 'easy' ? 6 : difficulty.value === 'hard' ? 12 : 8)}`;
     if (gameMode !== 'solo') {
       scores[currentPlayer - 1] += 1;
@@ -147,14 +171,17 @@ function pickCard(card) {
   } else {
     locked = true;
     const previous = firstCard;
+    previous.classList.add('is-mismatch');
+    card.classList.add('is-mismatch');
+    showFeedback('Belum cocok!', 'mismatch');
     firstCard = null;
     const thisGame = gameId;
     window.setTimeout(() => {
       if (thisGame !== gameId || gameOver) return;
-      previous.classList.remove('is-flipped');
-      card.classList.remove('is-flipped');
-      previous.setAttribute('aria-pressed', 'false');
-      card.setAttribute('aria-pressed', 'false');
+      previous.classList.remove('is-mismatch');
+      card.classList.remove('is-mismatch');
+      flipCard(previous, false);
+      flipCard(card, false);
       locked = false;
       if (gameMode !== 'solo') switchTurn();
     }, 850);
@@ -172,7 +199,9 @@ function updateTurnDisplay() {
     return;
   }
   turnStrip.hidden = false;
-  turnLabel.textContent = `Giliran: ${playerLabel(currentPlayer)}`;
+  turnLabel.textContent = computerThinking && gameMode === 'computer' && currentPlayer === 2
+    ? 'Komputer sedang memilih kartu...'
+    : `Giliran ${currentPlayer === 1 ? 'kamu' : playerLabel(currentPlayer)}`;
   scoreNameOne.textContent = playerLabel(1);
   scoreNameTwo.textContent = playerLabel(2);
   scoreOne.textContent = String(scores[0]);
@@ -203,6 +232,7 @@ function updateMenuTip() {
 function switchTurn() {
   if (gameOver) return;
   currentPlayer = currentPlayer === 1 ? 2 : 1;
+  computerThinking = false;
   updateTurnDisplay();
   if (gameMode === 'computer' && currentPlayer === 2) runComputerTurn(gameId);
 }
@@ -210,6 +240,8 @@ function switchTurn() {
 function runComputerTurn(thisGame) {
   const hiddenCards = [...board.querySelectorAll('.card:not(.is-flipped):not(.is-matched)')];
   if (thisGame !== gameId || gameOver || hiddenCards.length < 2) return;
+  computerThinking = true;
+  updateTurnDisplay();
   const useMemory = aiDifficulty.value === 'hard' || (aiDifficulty.value === 'medium' && Math.random() < 0.65);
   let first;
   let rememberedSecond;
@@ -239,32 +271,36 @@ function runComputerTurn(thisGame) {
 function finishGame(timeoutPlayer = null) {
   window.clearInterval(timerId);
   gameOver = true;
+  computerThinking = false;
   const victoryLabel = (winner) => {
     if (winner === 1) return 'KAMU MENANG';
     return 'GAME OVER';
   };
 
   if (gameMode === 'solo') {
-    winEyebrow.textContent = 'LEVEL CLEAR';
+    winEyebrow.textContent = 'SOLO COMPLETE';
     winTitle.textContent = 'Semua ketemu.';
     winSparkle.textContent = '✳';
-    winMessage.textContent = `Selesai dalam ${moves} langkah dan ${formatTime(seconds)}. Mau coba lagi?`;
+    winMessage.textContent = `${pairOutput.textContent} pasangan · ${moves} langkah · selesai ${formatTime(seconds)}.`;
   } else if (timeoutPlayer) {
     const isDraw = scores[0] === scores[1];
     const winnerNumber = scores[0] > scores[1] ? 1 : 2;
     const winner = playerLabel(winnerNumber);
-    winEyebrow.textContent = isDraw ? 'HASIL AKHIR' : victoryLabel(winnerNumber);
+    winEyebrow.textContent = isDraw ? 'DRAW' : victoryLabel(winnerNumber);
     winTitle.textContent = isDraw ? 'Hasil seri!' : `${winner} menang!`;
     winSparkle.textContent = isDraw ? '↔' : '✦';
-    winMessage.textContent = `Waktu ${playerLabel(timeoutPlayer)} habis. Skor ${scores[0]} – ${scores[1]}.`;
+    const remaining = gameMode === 'computer'
+      ? ` Sisa waktu ${playerLabel(1)} ${formatTime(playerTimes[0])} · ${playerLabel(2)} ${formatTime(playerTimes[1])}.`
+      : '';
+    winMessage.textContent = `Waktu ${playerLabel(timeoutPlayer)} habis. Skor ${scores[0]} – ${scores[1]} · ${pairOutput.textContent} pasangan.${remaining}`;
   } else {
     const isDraw = scores[0] === scores[1];
     const winnerNumber = scores[0] > scores[1] ? 1 : 2;
     const winner = playerLabel(winnerNumber);
-    winEyebrow.textContent = isDraw ? 'HASIL AKHIR' : victoryLabel(winnerNumber);
+    winEyebrow.textContent = isDraw ? 'DRAW' : victoryLabel(winnerNumber);
     winTitle.textContent = isDraw ? 'Hasil seri!' : `${winner} menang!`;
     winSparkle.textContent = isDraw ? '↔' : '✦';
-    winMessage.textContent = `Skor ${scores[0]} – ${scores[1]} · ${formatTime(seconds)}.`;
+    winMessage.textContent = `Skor ${scores[0]} – ${scores[1]} · ${pairOutput.textContent} pasangan · ${formatTime(seconds)}.`;
   }
   winOverlay.hidden = false;
   document.querySelector('#playAgain').focus();
@@ -281,6 +317,8 @@ function newGame() {
   seconds = 0;
   started = false;
   gameOver = false;
+  computerThinking = false;
+  inputBlockedUntil = 0;
   currentPlayer = 1;
   scores = [0, 0];
   playerTimes = gameMode === 'computer' ? [getTimeLimit(), getTimeLimit()] : [0, 0];
@@ -318,18 +356,39 @@ function newGame() {
 
   window.setTimeout(() => {
     if (previewGame !== gameId) return;
-    board.querySelectorAll('.card').forEach((card, index) => {
+    const previewCards = [...board.querySelectorAll('.card')];
+    const finishPreview = () => {
+      if (previewGame !== gameId) return;
+      locked = false;
+      startTimer();
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      previewCards.forEach((card, index) => {
+        card.classList.remove('is-flipped');
+        card.setAttribute('aria-label', `Kartu ${index + 1}, tertutup`);
+        card.setAttribute('aria-pressed', 'false');
+      });
+      finishPreview();
+      return;
+    }
+    let pending = previewCards.length;
+    const onPreviewFlip = (event) => {
+      if (event.propertyName !== 'transform') return;
+      pending -= 1;
+      if (pending === 0) finishPreview();
+    };
+    previewCards.forEach((card, index) => {
+      card.querySelector('.card-inner').addEventListener('transitionend', onPreviewFlip, { once: true });
       card.classList.remove('is-flipped');
       card.setAttribute('aria-label', `Kartu ${index + 1}, tertutup`);
       card.setAttribute('aria-pressed', 'false');
     });
-    locked = false;
-    startTimer();
   }, 500);
 }
 
 document.querySelector('#restart').addEventListener('click', newGame);
 document.querySelector('#playAgain').addEventListener('click', newGame);
+document.querySelector('#resultMenu').addEventListener('click', returnToMenu);
 difficulty.addEventListener('change', () => {
   newGame();
   updateMenuTip();
@@ -413,9 +472,11 @@ document.querySelector('#startGame').addEventListener('click', () => {
   document.querySelector('#board .card')?.focus();
 });
 
-document.querySelector('#backToMenu').addEventListener('click', () => {
+function returnToMenu() {
+  gameId += 1;
   window.clearInterval(timerId);
   timerId = null;
+  winOverlay.hidden = true;
   mainMenu.hidden = false;
   gameScreen.hidden = true;
   modeOptions.forEach((item) => {
@@ -429,4 +490,5 @@ document.querySelector('#backToMenu').addEventListener('click', () => {
     item.setAttribute('aria-pressed', String(selected));
   });
   document.querySelector('#startGame').focus();
-});
+}
+document.querySelector('#backToMenu').addEventListener('click', returnToMenu);
