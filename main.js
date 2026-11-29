@@ -12,7 +12,7 @@ const board = document.querySelector('#board');
 const moveOutput = document.querySelector('#moves');
 const timeOutput = document.querySelector('#time');
 const pairOutput = document.querySelector('#pairs');
-const difficulty = document.querySelector('#difficulty');
+let boardDifficulty = 'normal';
 const aiDifficulty = document.querySelector('#aiDifficulty');
 const timeControl = document.querySelector('#timeControl');
 const winOverlay = document.querySelector('#winOverlay');
@@ -178,7 +178,7 @@ function pickCard(card) {
     firstCard.classList.add('is-match-pop');
     card.classList.add('is-match-pop');
     showFeedback(gameMode === 'solo' ? 'Pasangan ditemukan!' : 'MATCH! +1 poin', 'match');
-    pairOutput.textContent = `${matched} / ${Number(difficulty.value === 'easy' ? 6 : difficulty.value === 'hard' ? 12 : 8)}`;
+    pairOutput.textContent = `${matched} / ${Number(boardDifficulty === 'easy' ? 6 : boardDifficulty === 'hard' ? 12 : 8)}`;
     if (gameMode !== 'solo') {
       scores[currentPlayer - 1] += 1;
       updateTurnDisplay();
@@ -241,9 +241,9 @@ function updateMenuTip() {
   }[timeControl.value];
   document.querySelector('#timeControlHelp').textContent = clockHelp;
 
-  let tip = menuTips[gameMode]?.[difficulty.value] || menuTips.solo.normal;
+  let tip = menuTips[gameMode]?.[boardDifficulty] || menuTips.solo.normal;
   if (gameMode === 'computer') {
-    const skill = { easy: 'Santai', medium: 'Seimbang', hard: 'Pintar' }[aiDifficulty.value];
+    const skill = { easy: 'Casual', medium: 'Skilled', hard: 'Expert' }[aiDifficulty.value];
     const clock = { flash: 'Flash 30 detik', rush: 'Rush 45 detik', focus: 'Focus 1 menit' }[timeControl.value];
     tip += ` AI ${skill.toLowerCase()} · ${clock}.`;
   }
@@ -350,12 +350,12 @@ function newGame() {
   moveOutput.textContent = '00';
   timeOutput.textContent = '00:00';
 
-  const pairCount = difficulty.value === 'easy' ? 6 : difficulty.value === 'hard' ? 12 : 8;
+  const pairCount = boardDifficulty === 'easy' ? 6 : boardDifficulty === 'hard' ? 12 : 8;
   const cards = shuffle(imageDeck.slice(0, pairCount).flatMap((item, index) => [
     { ...item, id: `${index}-a` }, { ...item, id: `${index}-b` }
   ]));
 
-  board.dataset.size = difficulty.value;
+  board.dataset.size = boardDifficulty;
   board.innerHTML = '';
   pairOutput.textContent = `0 / ${pairCount}`;
   updateTurnDisplay();
@@ -417,10 +417,6 @@ function newGame() {
 document.querySelector('#restart').addEventListener('click', newGame);
 document.querySelector('#playAgain').addEventListener('click', newGame);
 document.querySelector('#resultMenu').addEventListener('click', returnToMenu);
-difficulty.addEventListener('change', () => {
-  newGame();
-  updateMenuTip();
-});
 aiDifficulty.addEventListener('change', updateMenuTip);
 timeControl.addEventListener('change', updateMenuTip);
 
@@ -437,6 +433,7 @@ startForm.addEventListener('submit', (event) => {
   document.querySelector('#startPage').hidden = true;
   document.querySelector('#gameApp').hidden = false;
   document.querySelector('#mainMenu').hidden = false;
+  document.querySelector('#setupPage').hidden = true;
   document.querySelector('#gameScreen').hidden = true;
   document.querySelector('.play-mode').focus();
 });
@@ -450,7 +447,6 @@ loginForm.addEventListener('submit', (event) => {
   }
 
   playerName = enteredName;
-  document.querySelector('#playerGreeting').textContent = `HAI, ${playerName.toLocaleUpperCase('id-ID')}! SIAP BERMAIN?`;
   startWelcomeName.textContent = playerName;
   startButtonLabel.textContent = `Mulai, ${playerName}`;
   document.querySelector('#loginGate').hidden = true;
@@ -463,28 +459,58 @@ loginForm.addEventListener('input', () => {
 });
 
 const mainMenu = document.querySelector('#mainMenu');
+const setupPage = document.querySelector('#setupPage');
 const gameScreen = document.querySelector('#gameScreen');
 const modeOptions = [...document.querySelectorAll('.mode-option')];
 const gameModeOptions = [...document.querySelectorAll('.play-mode')];
+const setupPreviewCount = document.querySelector('#setupPreviewCount');
+
+function clearGameModeSelection() {
+  gameModeOptions.forEach((item) => {
+    item.classList.remove('is-selected');
+    item.setAttribute('aria-pressed', 'false');
+  });
+}
+
+function showAppPage(page) {
+  mainMenu.hidden = page !== 'menu';
+  setupPage.hidden = page !== 'setup';
+  gameScreen.hidden = page !== 'game';
+}
+
+function updateSetupPreviewCount() {
+  const cardCount = { easy: 12, normal: 16, hard: 24 }[boardDifficulty] || 16;
+  setupPreviewCount.textContent = `${cardCount} KARTU`;
+}
+
 gameModeOptions.forEach((option) => {
   option.addEventListener('click', () => {
     gameMode = option.dataset.gameMode;
+    const setupCopy = {
+      solo: { label: 'SENDIRI', title: 'Main sendiri', description: 'Pilih jumlah kartu, lalu cari semua pasangan.' },
+      local: { label: 'DENGAN TEMAN', title: 'Bermain dengan teman', description: 'Pilih papan. Kalian akan bergiliran di perangkat yang sama.' },
+      computer: { label: 'LAWAN KOMPUTER', title: 'Lawan komputer', description: 'Atur papan, kemampuan komputer, dan batas waktu permainan.' }
+    }[gameMode];
     updateMenuTip();
-    document.querySelector('#menuSettings').hidden = false;
-    document.querySelector('#menuPlaceholder').hidden = true;
     document.querySelector('#computerSettings').hidden = gameMode !== 'computer';
+    document.querySelector('#setupModeLabel').textContent = setupCopy.label;
+    document.querySelector('#setupTitle').textContent = setupCopy.title;
+    document.querySelector('#setupDescription').textContent = setupCopy.description;
     gameModeOptions.forEach((item) => {
       const selected = item === option;
       item.classList.toggle('is-selected', selected);
       item.setAttribute('aria-pressed', String(selected));
     });
+    showAppPage('setup');
+    document.querySelector('#setupTitle').focus();
   });
 });
 
 modeOptions.forEach((option) => {
   option.addEventListener('click', () => {
-    difficulty.value = option.dataset.mode;
+    boardDifficulty = option.dataset.mode;
     updateMenuTip();
+    updateSetupPreviewCount();
     modeOptions.forEach((item) => {
       const selected = item === option;
       item.classList.toggle('is-selected', selected);
@@ -495,8 +521,7 @@ modeOptions.forEach((option) => {
 
 document.querySelector('#startGame').addEventListener('click', () => {
   newGame();
-  mainMenu.hidden = true;
-  gameScreen.hidden = false;
+  showAppPage('game');
   document.querySelector('#board .card')?.focus();
 });
 
@@ -506,18 +531,18 @@ function returnToMenu() {
   window.clearInterval(timerId);
   timerId = null;
   winOverlay.hidden = true;
-  mainMenu.hidden = false;
-  gameScreen.hidden = true;
+  showAppPage('menu');
   modeOptions.forEach((item) => {
-    const selected = item.dataset.mode === difficulty.value;
+    const selected = item.dataset.mode === boardDifficulty;
     item.classList.toggle('is-selected', selected);
     item.setAttribute('aria-pressed', String(selected));
   });
-  gameModeOptions.forEach((item) => {
-    const selected = item.dataset.gameMode === gameMode;
-    item.classList.toggle('is-selected', selected);
-    item.setAttribute('aria-pressed', String(selected));
-  });
-  document.querySelector('#startGame').focus();
+  clearGameModeSelection();
+  document.querySelector('#menuTitle').focus();
 }
+document.querySelector('#setupBack').addEventListener('click', () => {
+  showAppPage('menu');
+  clearGameModeSelection();
+  document.querySelector('#menuTitle').focus();
+});
 document.querySelector('#backToMenu').addEventListener('click', returnToMenu);

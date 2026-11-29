@@ -15,9 +15,9 @@
   <section class="login-gate start-gate" id="startPage" aria-labelledby="startTitle" hidden>
     <form class="login-card start-card" id="startForm">
       <a class="brand login-brand" href="#" aria-label="Pasangan"><span class="brand-mark">✳</span> pasangan<span class="brand-dot">.</span></a>
-      <p class="eyebrow">MEMORY GAME <span>—</span> START</p>
+      <p class="eyebrow">SESI SIAP <span>—</span> START</p>
       <h1 id="startTitle">Siap bermain,<br><span id="startWelcomeName">pemain?</span></h1>
-      <p class="login-copy">Semua siap. Masuk ke arena dan cari semua pasangan kartu.</p>
+      <p class="start-action-copy">Semua sudah siap.<br>Masuk ke arena dan mulai bermain.</p>
       <button class="login-submit" type="submit"><span id="startButtonLabel">Mulai bermain</span><span aria-hidden="true">→</span></button>
       <p class="login-footnote">Memory game · Fokus, ingat, temukan pasangan.</p>
     </form>
@@ -51,9 +51,8 @@
       <p class="eyebrow menu-eyebrow">MEMORY GAME <span>—</span> START SCREEN</p>
       <div class="menu-layout">
         <div class="menu-choice-column">
-          <h1 id="menuTitle">Cari<br><span>pasangannya!</span></h1>
-          <p class="app-greeting" id="playerGreeting">HAI, PEMAIN! SIAP BERMAIN?</p>
-          <p class="intro-copy">Pilih cara bermain yang kamu mau.</p>
+          <h1 id="menuTitle" tabindex="-1">Pilih<br><span>mode bermain.</span></h1>
+          <p class="intro-copy">Tentukan cara bermainmu.</p>
           <div class="mode-heading"><span class="stat-label">PILIH CARA BERMAIN</span><span class="key-icon">✦</span></div>
           <div class="mode-list game-mode-list" role="group" aria-label="Mode permainan">
             <button class="play-mode" type="button" data-game-mode="solo" aria-pressed="false"><span class="mode-icon">◉</span><span class="mode-name">Main sendiri<small class="mode-subtitle">Cari semua pasangan</small></span><span class="mode-arrow">↗</span></button>
@@ -65,26 +64,6 @@
             <span class="identity-copy"><small>PERMAINAN MEMORI</small><strong>Pasangan<span>.</span></strong><em>Fokus sebentar, ingat lebih banyak.</em></span>
           </div>
         </div>
-        <div class="menu-settings" id="menuSettings" hidden>
-          <div class="mode-heading"><span class="stat-label">TINGKAT KESULITAN PAPAN</span><span class="key-icon">✳</span></div>
-          <div class="mode-list" role="group" aria-label="Tingkat kesulitan">
-            <button class="mode-option" type="button" data-mode="easy" aria-pressed="false"><span class="mode-icon">☁</span><span class="mode-name">Santai<small>12 kartu · 6 pasangan</small></span><span class="mode-arrow">↗</span></button>
-            <button class="mode-option is-selected" type="button" data-mode="normal" aria-pressed="true"><span class="mode-icon">✳</span><span class="mode-name">Normal<small>16 kartu · 8 pasangan</small></span><span class="mode-arrow">↗</span></button>
-            <button class="mode-option" type="button" data-mode="hard" aria-pressed="false"><span class="mode-icon">✦</span><span class="mode-name">Tantangan<small>24 kartu · 12 pasangan</small></span><span class="mode-arrow">↗</span></button>
-          </div>
-          <div class="computer-settings" id="computerSettings" hidden>
-            <div class="mode-heading"><span class="stat-label">PENGATURAN LAWAN KOMPUTER</span><span class="key-icon">⚙</span></div>
-            <label class="setting-field" for="aiDifficulty"><span>Kesulitan AI</span>
-              <select id="aiDifficulty"><option value="easy">Santai</option><option value="medium" selected>Seimbang</option><option value="hard">Pintar</option></select>
-            </label>
-            <label class="setting-field" for="timeControl"><span>Kontrol waktu</span>
-              <select id="timeControl"><option value="flash">Flash · 30 detik</option><option value="rush" selected>Rush · 45 detik</option><option value="focus">Focus · 1 menit</option></select>
-              <small class="setting-help" id="timeControlHelp">45 detik per pemain · tanpa tambahan waktu</small>
-            </label>
-          </div>
-          <button class="menu-start" id="startGame" type="button">Mulai bermain <span aria-hidden="true">→</span></button>
-          <div class="menu-tip" id="menuTip" aria-live="polite"><span class="menu-tip-label">TIPS BUAT KAMU</span><p id="menuTipText">Ingat posisi kartu yang sudah terbuka.</p></div>
-        </div>
         <div class="menu-placeholder" id="menuPlaceholder" aria-live="polite">
           <div class="preview-topline"><span>STAGE 01</span><span>✳ MEMORY</span></div>
           <div class="preview-board" aria-hidden="true">
@@ -95,6 +74,45 @@
           <div class="preview-progress"><span></span></div>
         </div>
       </div>
+    </section>
+
+    <section class="setup-page" id="setupPage" aria-labelledby="setupTitle" hidden>
+      <div class="setup-page-heading">
+        <button class="menu-back setup-back" id="setupBack" type="button">← Pilih mode</button>
+        <p class="eyebrow">PERSIAPAN PERMAINAN <span>—</span> <span id="setupModeLabel">SOLO</span></p>
+        <h1 id="setupTitle" tabindex="-1">Atur permainan</h1>
+        <p class="setup-description" id="setupDescription">Pilih jumlah kartu sebelum bermain.</p>
+      </div>
+      <div class="menu-settings setup-settings" id="menuSettings">
+        <div class="mode-heading"><span class="stat-label">TINGKAT KESULITAN PAPAN</span><span class="key-icon">✳</span></div>
+        <div class="mode-list" role="group" aria-label="Tingkat kesulitan">
+          <button class="mode-option" type="button" data-mode="easy" aria-pressed="false"><span class="mode-icon">☁</span><span class="mode-name">Santai<small>12 kartu · 6 pasangan</small></span><span class="mode-arrow">↗</span></button>
+          <button class="mode-option is-selected" type="button" data-mode="normal" aria-pressed="true"><span class="mode-icon">✳</span><span class="mode-name">Normal<small>16 kartu · 8 pasangan</small></span><span class="mode-arrow">↗</span></button>
+          <button class="mode-option" type="button" data-mode="hard" aria-pressed="false"><span class="mode-icon">✦</span><span class="mode-name">Tantangan<small>24 kartu · 12 pasangan</small></span><span class="mode-arrow">↗</span></button>
+        </div>
+        <div class="computer-settings" id="computerSettings" hidden>
+          <div class="mode-heading"><span class="stat-label">PENGATURAN LAWAN KOMPUTER</span><span class="key-icon">⚙</span></div>
+          <label class="setting-field" for="aiDifficulty"><span>Kesulitan AI</span>
+            <select id="aiDifficulty"><option value="easy">Casual</option><option value="medium" selected>Skilled</option><option value="hard">Expert</option></select>
+          </label>
+          <label class="setting-field" for="timeControl"><span>Kontrol waktu</span>
+            <select id="timeControl"><option value="flash">Flash · 30 detik</option><option value="rush" selected>Rush · 45 detik</option><option value="focus">Focus · 1 menit</option></select>
+            <small class="setting-help" id="timeControlHelp">45 detik per pemain · tanpa tambahan waktu</small>
+          </label>
+        </div>
+        <button class="menu-start" id="startGame" type="button">Mulai bermain <span aria-hidden="true">→</span></button>
+        <div class="menu-tip" id="menuTip" aria-live="polite"><span class="menu-tip-label">TIPS BUAT KAMU</span><p id="menuTipText">Ingat posisi kartu yang sudah terbuka.</p></div>
+      </div>
+      <aside class="setup-preview" aria-label="Pratinjau papan permainan">
+        <div class="preview-topline"><span>PRATINJAU PAPAN</span><span id="setupPreviewCount">16 KARTU</span></div>
+        <div class="preview-board setup-preview-board" aria-hidden="true">
+          <span class="preview-card preview-card-back">✳</span><span class="preview-card preview-card-face">🍋</span><span class="preview-card preview-card-back">✳</span><span class="preview-card preview-card-face">🍋</span>
+          <span class="preview-card preview-card-back">✳</span><span class="preview-card preview-card-face">🍓</span><span class="preview-card preview-card-back">✳</span><span class="preview-card preview-card-face">🍓</span>
+          <span class="preview-card preview-card-face">🍐</span><span class="preview-card preview-card-back">✳</span><span class="preview-card preview-card-face">🍐</span><span class="preview-card preview-card-back">✳</span>
+        </div>
+        <div class="preview-caption"><strong>Ingat. Cocokkan. Menang.</strong><p>Papan berubah sesuai tingkat kesulitan yang kamu pilih.</p></div>
+        <div class="preview-progress"><span></span></div>
+      </aside>
     </section>
 
     <div id="gameScreen" hidden>
@@ -113,9 +131,6 @@
         </div>
         <div class="controls">
           <button class="menu-back" id="backToMenu" type="button" aria-label="Kembali ke menu">← Menu</button>
-          <label class="difficulty-wrap" for="difficulty"><span class="sr-only">Pilih tingkat kesulitan</span>
-            <select id="difficulty"><option value="easy">Santai · 12 kartu</option><option value="normal" selected>Normal · 16 kartu</option><option value="hard">Tantangan · 24 kartu</option></select>
-          </label>
           <button class="restart" id="restart" type="button"><span aria-hidden="true">↻</span> Mulai ulang</button>
         </div>
       </div>
