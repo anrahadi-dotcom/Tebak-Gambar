@@ -78,7 +78,7 @@ function formatTime(value) {
 }
 
 function getTimeLimit() {
-  return { flash: 60, rush: 180, focus: 600 }[timeControl.value] || 180;
+  return { flash: 30, rush: 45, focus: 60 }[timeControl.value] || 45;
 }
 
 function startTimer() {
@@ -185,16 +185,16 @@ function updateTurnDisplay() {
 
 function updateMenuTip() {
   const clockHelp = {
-    flash: '1 menit per pemain · tanpa tambahan waktu',
-    rush: '3 menit per pemain · tanpa tambahan waktu',
-    focus: '10 menit per pemain · tanpa tambahan waktu'
+    flash: '30 detik per pemain · tanpa tambahan waktu',
+    rush: '45 detik per pemain · tanpa tambahan waktu',
+    focus: '1 menit per pemain · tanpa tambahan waktu'
   }[timeControl.value];
   document.querySelector('#timeControlHelp').textContent = clockHelp;
 
   let tip = menuTips[gameMode]?.[difficulty.value] || menuTips.solo.normal;
   if (gameMode === 'computer') {
     const skill = { easy: 'Santai', medium: 'Seimbang', hard: 'Pintar' }[aiDifficulty.value];
-    const clock = { flash: 'Flash 1 menit', rush: 'Rush 3 menit', focus: 'Focus 10 menit' }[timeControl.value];
+    const clock = { flash: 'Flash 30 detik', rush: 'Rush 45 detik', focus: 'Focus 1 menit' }[timeControl.value];
     tip += ` AI ${skill.toLowerCase()} · ${clock}.`;
   }
   document.querySelector('#menuTipText').textContent = tip;
@@ -324,6 +324,7 @@ function newGame() {
       card.setAttribute('aria-pressed', 'false');
     });
     locked = false;
+    startTimer();
   }, 500);
 }
 
@@ -429,5 +430,3 @@ document.querySelector('#backToMenu').addEventListener('click', () => {
   });
   document.querySelector('#startGame').focus();
 });
-
-newGame();
