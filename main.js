@@ -17,6 +17,9 @@ const aiDifficulty = document.querySelector('#aiDifficulty');
 const timeControl = document.querySelector('#timeControl');
 const winOverlay = document.querySelector('#winOverlay');
 const winMessage = document.querySelector('#winMessage');
+const winTitle = document.querySelector('#winTitle');
+const winEyebrow = document.querySelector('#winEyebrow');
+const winSparkle = document.querySelector('#winSparkle');
 const turnStrip = document.querySelector('#turnStrip');
 const turnLabel = document.querySelector('#turnLabel');
 const scoreOne = document.querySelector('#scoreOne');
@@ -181,6 +184,13 @@ function updateTurnDisplay() {
 }
 
 function updateMenuTip() {
+  const clockHelp = {
+    flash: '1 menit per pemain · tanpa tambahan waktu',
+    rush: '3 menit per pemain · tanpa tambahan waktu',
+    focus: '10 menit per pemain · tanpa tambahan waktu'
+  }[timeControl.value];
+  document.querySelector('#timeControlHelp').textContent = clockHelp;
+
   let tip = menuTips[gameMode]?.[difficulty.value] || menuTips.solo.normal;
   if (gameMode === 'computer') {
     const skill = { easy: 'Santai', medium: 'Seimbang', hard: 'Pintar' }[aiDifficulty.value];
@@ -230,12 +240,22 @@ function finishGame(timeoutWinner = null) {
   window.clearInterval(timerId);
   gameOver = true;
   if (gameMode === 'solo') {
+    winEyebrow.textContent = 'LEVEL CLEAR';
+    winTitle.textContent = 'Semua ketemu.';
+    winSparkle.textContent = '✳';
     winMessage.textContent = `Selesai dalam ${moves} langkah dan ${formatTime(seconds)}. Mau coba lagi?`;
   } else if (timeoutWinner) {
-    winMessage.textContent = `Waktu ${playerLabel(currentPlayer)} habis. ${playerLabel(timeoutWinner)} menang! Skor ${scores[0]} – ${scores[1]}.`;
+    winEyebrow.textContent = 'GAME OVER';
+    winTitle.textContent = `${playerLabel(timeoutWinner)} menang!`;
+    winSparkle.textContent = '✦';
+    winMessage.textContent = `Waktu ${playerLabel(currentPlayer)} habis. Skor ${scores[0]} – ${scores[1]}.`;
   } else {
-    const winner = scores[0] === scores[1] ? 'Seri!' : `${playerLabel(scores[0] > scores[1] ? 1 : 2)} menang!`;
-    winMessage.textContent = `${winner} Skor ${scores[0]} – ${scores[1]} · ${formatTime(seconds)}.`;
+    const isDraw = scores[0] === scores[1];
+    const winner = playerLabel(scores[0] > scores[1] ? 1 : 2);
+    winEyebrow.textContent = 'GAME OVER';
+    winTitle.textContent = isDraw ? 'Hasil seri!' : `${winner} menang!`;
+    winSparkle.textContent = isDraw ? '↔' : '✦';
+    winMessage.textContent = `Skor ${scores[0]} – ${scores[1]} · ${formatTime(seconds)}.`;
   }
   winOverlay.hidden = false;
   document.querySelector('#playAgain').focus();
@@ -246,7 +266,7 @@ function newGame() {
   window.clearInterval(timerId);
   timerId = null;
   firstCard = null;
-  locked = false;
+  locked = true;
   moves = 0;
   matched = 0;
   seconds = 0;
@@ -269,15 +289,16 @@ function newGame() {
   board.innerHTML = '';
   pairOutput.textContent = `0 / ${pairCount}`;
   updateTurnDisplay();
+  const previewGame = gameId;
 
   cards.forEach((item, index) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'card';
+    button.className = 'card is-flipped';
     button.dataset.name = item.name;
     button.dataset.cardId = item.id;
-    button.setAttribute('aria-label', `Kartu ${index + 1}, tertutup`);
-    button.setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-label', `Pratinjau kartu ${index + 1}: ${item.name}`);
+    button.setAttribute('aria-pressed', 'true');
     const picture = item.src
       ? `<img class="card-image" src="${item.src}" alt="">`
       : `<span class="card-emoji">${item.face}</span>`;
@@ -285,6 +306,16 @@ function newGame() {
     button.addEventListener('click', handleCardClick);
     board.append(button);
   });
+
+  window.setTimeout(() => {
+    if (previewGame !== gameId) return;
+    board.querySelectorAll('.card').forEach((card, index) => {
+      card.classList.remove('is-flipped');
+      card.setAttribute('aria-label', `Kartu ${index + 1}, tertutup`);
+      card.setAttribute('aria-pressed', 'false');
+    });
+    locked = false;
+  }, 500);
 }
 
 document.querySelector('#restart').addEventListener('click', newGame);
@@ -300,6 +331,19 @@ const loginForm = document.querySelector('#loginForm');
 const nameInput = document.querySelector('#nameInput');
 const passwordInput = document.querySelector('#passwordInput');
 const loginError = document.querySelector('#loginError');
+const startForm = document.querySelector('#startForm');
+const startWelcomeName = document.querySelector('#startWelcomeName');
+const startButtonLabel = document.querySelector('#startButtonLabel');
+
+startForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  document.querySelector('#startPage').hidden = true;
+  document.querySelector('#gameApp').hidden = false;
+  document.querySelector('#mainMenu').hidden = false;
+  document.querySelector('#gameScreen').hidden = true;
+  document.querySelector('.play-mode').focus();
+});
+
 loginForm.addEventListener('submit', (event) => {
   event.preventDefault();
   const enteredName = nameInput.value.trim();
@@ -310,23 +354,16 @@ loginForm.addEventListener('submit', (event) => {
 
   playerName = enteredName;
   document.querySelector('#playerGreeting').textContent = `HAI, ${playerName.toLocaleUpperCase('id-ID')}! SIAP BERMAIN?`;
+  startWelcomeName.textContent = playerName;
+  startButtonLabel.textContent = `Mulai, ${playerName}`;
   document.querySelector('#loginGate').hidden = true;
-  document.querySelector('#gameApp').hidden = false;
-  document.querySelector('#mainMenu').hidden = false;
-  document.querySelector('#gameScreen').hidden = true;
-  document.querySelector('#menuSettings').hidden = true;
-  document.querySelector('#menuPlaceholder').hidden = false;
-  document.querySelector('#computerSettings').hidden = true;
-  gameMode = 'solo';
-  updateMenuTip();
-  gameModeOptions.forEach((item) => {
-    item.classList.remove('is-selected');
-    item.setAttribute('aria-pressed', 'false');
-  });
+  document.querySelector('#startPage').hidden = false;
   passwordInput.value = '';
-  document.querySelector('#startGame').focus();
+  document.querySelector('#startForm button').focus();
 });
-loginForm.addEventListener('input', () => { loginError.textContent = ''; });
+loginForm.addEventListener('input', () => {
+  loginError.textContent = '';
+});
 
 const mainMenu = document.querySelector('#mainMenu');
 const gameScreen = document.querySelector('#gameScreen');

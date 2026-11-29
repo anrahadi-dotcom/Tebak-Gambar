@@ -12,14 +12,26 @@
   <script src="main.js" defer></script>
 </head>
 <body>
+  <section class="login-gate start-gate" id="startPage" aria-labelledby="startTitle" hidden>
+    <form class="login-card start-card" id="startForm">
+      <a class="brand login-brand" href="#" aria-label="Pasangan"><span class="brand-mark">✳</span> pasangan<span class="brand-dot">.</span></a>
+      <p class="eyebrow">MEMORY GAME <span>—</span> START</p>
+      <h1 id="startTitle">Siap bermain,<br><span id="startWelcomeName">pemain?</span></h1>
+      <p class="login-copy">Semua siap. Masuk ke arena dan cari semua pasangan kartu.</p>
+      <button class="login-submit" type="submit"><span id="startButtonLabel">Mulai bermain</span><span aria-hidden="true">→</span></button>
+      <p class="login-footnote">Memory game · Fokus, ingat, temukan pasangan.</p>
+    </form>
+    <span class="login-caption">PASANGAN · LATIHAN OTAK HARI INI</span>
+  </section>
+
   <section class="login-gate" id="loginGate" aria-labelledby="loginTitle">
     <form class="login-card" id="loginForm">
       <a class="brand login-brand" href="#" aria-label="Pasangan"><span class="brand-mark">✳</span> pasangan<span class="brand-dot">.</span></a>
       <p class="eyebrow">AREA TERKUNCI <span>—</span> 01</p>
       <h1 id="loginTitle">Satu langkah<br><span>sebelum bermain.</span></h1>
       <p class="login-copy">Masukkan password untuk membuka permainan memory.</p>
-      <label class="password-label" for="nameInput">NAMA</label>
-      <input id="nameInput" name="name" type="text" autocomplete="name" placeholder="Nama kamu" required autofocus>
+      <label class="password-label" for="nameInput">NAMA PEMAIN</label>
+      <input id="nameInput" name="name" type="text" autocomplete="name" placeholder="Nama kamu" required>
       <label class="password-label password-label-spaced" for="passwordInput">PASSWORD</label>
       <input id="passwordInput" name="password" type="password" autocomplete="current-password" placeholder="Buat password bebas" required>
       <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
@@ -32,14 +44,15 @@
   <main class="app-shell" id="gameApp" hidden>
     <header class="topbar">
       <a class="brand" href="#" aria-label="Pasangan, beranda"><span class="brand-mark">✳</span> pasangan<span class="brand-dot">.</span></a>
-      <div class="top-note"><span class="live-dot"></span> <span id="playerGreeting">LATIHAN OTAK HARI INI</span></div>
+      <div class="top-note"><span class="live-dot"></span> LATIHAN OTAK HARI INI</div>
     </header>
 
     <section class="main-menu" id="mainMenu" aria-labelledby="menuTitle">
-      <p class="eyebrow">MENU UTAMA <span>—</span> PILIH PERMAINANMU</p>
+      <p class="eyebrow menu-eyebrow">MEMORY GAME <span>—</span> START SCREEN</p>
       <div class="menu-layout">
         <div class="menu-choice-column">
-          <h1 id="menuTitle">Siap menguji<br><span>daya ingatmu?</span></h1>
+          <h1 id="menuTitle">Cari<br><span>pasangannya!</span></h1>
+          <p class="app-greeting" id="playerGreeting">HAI, PEMAIN! SIAP BERMAIN?</p>
           <p class="intro-copy">Pilih cara bermain yang kamu mau.</p>
           <div class="mode-heading"><span class="stat-label">PILIH CARA BERMAIN</span><span class="key-icon">✦</span></div>
           <div class="mode-list game-mode-list" role="group" aria-label="Mode permainan">
@@ -47,9 +60,13 @@
             <button class="play-mode" type="button" data-game-mode="local" aria-pressed="false"><span class="mode-icon">♧</span><span class="mode-name">Dengan teman<small class="mode-subtitle">Gantian di perangkat yang sama</small></span><span class="mode-arrow">↗</span></button>
             <button class="play-mode" type="button" data-game-mode="computer" aria-pressed="false"><span class="mode-icon">✳</span><span class="mode-name">Lawan komputer<small class="mode-subtitle">Tantang komputer bergiliran</small></span><span class="mode-arrow">↗</span></button>
           </div>
+          <div class="menu-identity" aria-label="Pasangan, permainan memori">
+            <span class="identity-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="identity-copy"><small>PERMAINAN MEMORI</small><strong>Pasangan<span>.</span></strong><em>Fokus sebentar, ingat lebih banyak.</em></span>
+          </div>
         </div>
         <div class="menu-settings" id="menuSettings" hidden>
-          <div class="mode-heading"><span class="stat-label">PILIH TINGKAT KESULITAN</span><span class="key-icon">✳</span></div>
+          <div class="mode-heading"><span class="stat-label">TINGKAT KESULITAN PAPAN</span><span class="key-icon">✳</span></div>
           <div class="mode-list" role="group" aria-label="Tingkat kesulitan">
             <button class="mode-option" type="button" data-mode="easy" aria-pressed="false"><span class="mode-icon">☁</span><span class="mode-name">Santai<small>12 kartu · 6 pasangan</small></span><span class="mode-arrow">↗</span></button>
             <button class="mode-option is-selected" type="button" data-mode="normal" aria-pressed="true"><span class="mode-icon">✳</span><span class="mode-name">Normal<small>16 kartu · 8 pasangan</small></span><span class="mode-arrow">↗</span></button>
@@ -62,12 +79,21 @@
             </label>
             <label class="setting-field" for="timeControl"><span>Kontrol waktu</span>
               <select id="timeControl"><option value="flash">Flash · 1 menit</option><option value="rush" selected>Rush · 3 menit</option><option value="focus">Focus · 10 menit</option></select>
+              <small class="setting-help" id="timeControlHelp">3 menit per pemain · tanpa tambahan waktu</small>
             </label>
           </div>
           <button class="menu-start" id="startGame" type="button">Mulai bermain <span aria-hidden="true">→</span></button>
           <div class="menu-tip" id="menuTip" aria-live="polite"><span class="menu-tip-label">TIPS BUAT KAMU</span><p id="menuTipText">Ingat posisi kartu yang sudah terbuka.</p></div>
         </div>
-        <div class="menu-placeholder" id="menuPlaceholder" aria-live="polite"><span class="placeholder-mark">✳</span><strong>Pilih cara bermain</strong><p>Pengaturan permainan akan muncul di sini.</p></div>
+        <div class="menu-placeholder" id="menuPlaceholder" aria-live="polite">
+          <div class="preview-topline"><span>STAGE 01</span><span>✳ MEMORY</span></div>
+          <div class="preview-board" aria-hidden="true">
+            <span class="preview-card preview-card-back">✳</span><span class="preview-card preview-card-face">🍋</span><span class="preview-card preview-card-face">🍋</span>
+            <span class="preview-card preview-card-back">✳</span><span class="preview-card preview-card-face">🍓</span><span class="preview-card preview-card-back">✳</span>
+          </div>
+          <div class="preview-caption"><strong>Ingat. Cocokkan. Menang.</strong><p>Pilih mode untuk mulai menyusun permainan.</p></div>
+          <div class="preview-progress"><span></span></div>
+        </div>
       </div>
     </section>
 
@@ -109,7 +135,7 @@
   </main>
 
   <div class="win-overlay" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden>
-    <div class="win-card"><span class="win-sparkle">✳</span><p class="eyebrow">KEREN BANGET!</p><h2 id="winTitle">Semua ketemu.</h2><p id="winMessage">Kamu menyelesaikan permainan.</p><button id="playAgain" class="restart" type="button">Main lagi <span aria-hidden="true">↗</span></button></div>
+    <div class="win-card"><span class="win-sparkle" id="winSparkle">✳</span><p class="eyebrow" id="winEyebrow">LEVEL CLEAR</p><h2 id="winTitle">Semua ketemu.</h2><p id="winMessage">Kamu menyelesaikan permainan.</p><button id="playAgain" class="restart" type="button">Main lagi <span aria-hidden="true">↗</span></button></div>
   </div>
 </body>
 </html>
