@@ -47,6 +47,8 @@ let gameOver = false;
 let computerThinking = false;
 let inputBlockedUntil = 0;
 let feedbackTimer = null;
+let pendingCard = null;
+let pendingCardTimer = null;
 
 function showFeedback(message, type) {
   if (!feedbackToast) return;
@@ -64,6 +66,12 @@ function flipCard(card, flipped) {
   }
   card.classList.toggle('is-flipped', flipped);
   card.setAttribute('aria-pressed', String(flipped));
+}
+
+function clearPendingCardClick() {
+  window.clearTimeout(pendingCardTimer);
+  pendingCardTimer = null;
+  pendingCard = null;
 }
 
 const menuTips = {
@@ -134,7 +142,20 @@ function handleCardClick(event) {
 }
 
 function pickCard(card) {
-  if (gameOver || locked || Date.now() < inputBlockedUntil || card === firstCard || card.classList.contains('is-matched')) return;
+  if (gameOver || locked || card === firstCard || card.classList.contains('is-matched')) return;
+  if (Date.now() < inputBlockedUntil) {
+    if (!pendingCard) {
+      pendingCard = card;
+      const thisGame = gameId;
+      pendingCardTimer = window.setTimeout(() => {
+        const queuedCard = pendingCard;
+        pendingCard = null;
+        pendingCardTimer = null;
+        if (thisGame === gameId && queuedCard && !gameOver && !locked) pickCard(queuedCard);
+      }, inputBlockedUntil - Date.now() + 20);
+    }
+    return;
+  }
   startTimer();
   computerMemory.set(card.dataset.cardId, card.dataset.name);
   flipCard(card, true);
@@ -270,6 +291,7 @@ function runComputerTurn(thisGame) {
 
 function finishGame(timeoutPlayer = null) {
   window.clearInterval(timerId);
+  clearPendingCardClick();
   gameOver = true;
   computerThinking = false;
   const victoryLabel = (winner) => {
@@ -308,6 +330,7 @@ function finishGame(timeoutPlayer = null) {
 
 function newGame() {
   gameId += 1;
+  clearPendingCardClick();
   window.clearInterval(timerId);
   timerId = null;
   firstCard = null;
@@ -357,8 +380,12 @@ function newGame() {
   window.setTimeout(() => {
     if (previewGame !== gameId) return;
     const previewCards = [...board.querySelectorAll('.card')];
+    let previewFinished = false;
+    let previewFallbackId = null;
     const finishPreview = () => {
-      if (previewGame !== gameId) return;
+      if (previewGame !== gameId || previewFinished) return;
+      previewFinished = true;
+      window.clearTimeout(previewFallbackId);
       locked = false;
       startTimer();
     };
@@ -372,6 +399,7 @@ function newGame() {
       return;
     }
     let pending = previewCards.length;
+    previewFallbackId = window.setTimeout(finishPreview, 350);
     const onPreviewFlip = (event) => {
       if (event.propertyName !== 'transform') return;
       pending -= 1;
@@ -474,6 +502,7 @@ document.querySelector('#startGame').addEventListener('click', () => {
 
 function returnToMenu() {
   gameId += 1;
+  clearPendingCardClick();
   window.clearInterval(timerId);
   timerId = null;
   winOverlay.hidden = true;
