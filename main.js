@@ -93,7 +93,7 @@ function startTimer() {
           timeOutput.textContent = formatTime(seconds);
           updateTurnDisplay();
           window.clearInterval(timerId);
-          finishGame(currentPlayer === 1 ? 2 : 1);
+          finishGame(currentPlayer);
           return;
         }
       } else {
@@ -236,7 +236,7 @@ function runComputerTurn(thisGame) {
   }, 650);
 }
 
-function finishGame(timeoutWinner = null) {
+function finishGame(timeoutPlayer = null) {
   window.clearInterval(timerId);
   gameOver = true;
   const victoryLabel = (winner) => {
@@ -249,11 +249,14 @@ function finishGame(timeoutWinner = null) {
     winTitle.textContent = 'Semua ketemu.';
     winSparkle.textContent = '✳';
     winMessage.textContent = `Selesai dalam ${moves} langkah dan ${formatTime(seconds)}. Mau coba lagi?`;
-  } else if (timeoutWinner) {
-    winEyebrow.textContent = victoryLabel(timeoutWinner);
-    winTitle.textContent = `${playerLabel(timeoutWinner)} menang!`;
-    winSparkle.textContent = '✦';
-    winMessage.textContent = `Waktu ${playerLabel(currentPlayer)} habis. Skor ${scores[0]} – ${scores[1]}.`;
+  } else if (timeoutPlayer) {
+    const isDraw = scores[0] === scores[1];
+    const winnerNumber = scores[0] > scores[1] ? 1 : 2;
+    const winner = playerLabel(winnerNumber);
+    winEyebrow.textContent = isDraw ? 'HASIL AKHIR' : victoryLabel(winnerNumber);
+    winTitle.textContent = isDraw ? 'Hasil seri!' : `${winner} menang!`;
+    winSparkle.textContent = isDraw ? '↔' : '✦';
+    winMessage.textContent = `Waktu ${playerLabel(timeoutPlayer)} habis. Skor ${scores[0]} – ${scores[1]}.`;
   } else {
     const isDraw = scores[0] === scores[1];
     const winnerNumber = scores[0] > scores[1] ? 1 : 2;
