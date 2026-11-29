@@ -241,7 +241,7 @@ function finishGame(timeoutWinner = null) {
   gameOver = true;
   const victoryLabel = (winner) => {
     if (winner === 1) return 'KAMU MENANG';
-    return gameMode === 'computer' ? 'KOMPUTER MENANG' : 'PEMAIN 2 MENANG';
+    return 'GAME OVER';
   };
 
   if (gameMode === 'solo') {
