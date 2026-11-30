@@ -8,8 +8,24 @@ const imageDeck = [
   { face: '🫐', tone: '#e8eaf4', name: 'blueberry' }, { face: '🍑', tone: '#f7e8dd', name: 'persik' }
 ];
 
+const pixelatedDeck = [
+  { name: 'Penyihir pixel', src: 'src/images/assets/download__17_-removebg-preview.png', tone: '#efeff0', pixelated: true },
+  { name: 'Tumpukan tengkorak', src: 'src/images/assets/download__18_-removebg-preview.png', tone: '#f2eadc', pixelated: true },
+  { name: 'Topeng pixel', src: 'src/images/assets/download__20_-removebg-preview.png', tone: '#eeeefa', pixelated: true },
+  { name: 'Jaring laba-laba', src: 'src/images/assets/pixel_art_spider_web_icon_on_white_background-removebg-preview.png', tone: '#f0f0ee', pixelated: true },
+  { name: 'Spider-Man', src: 'src/images/assets/Spider-Man__Tobey_Maguire_-removebg-preview.png', tone: '#f3eeee', pixelated: true },
+  { name: 'Kucing pixel', src: 'src/images/assets/WhatsApp_Image_2026-11-28_at_18.44.51-removebg-preview.png', tone: '#f0f0ed', pixelated: true },
+  { name: 'Laba-laba pixel', src: 'src/images/assets/WhatsApp_Image_2026-11-28_at_19.07.11__1_-removebg-preview.png', tone: '#f0efed', pixelated: true },
+  { name: 'Pita pixel', src: 'src/images/assets/WhatsApp_Image_2026-11-28_at_19.07.11-removebg-preview.png', tone: '#efefef', pixelated: true },
+  { name: 'Hati pixel', src: 'src/images/assets/WhatsApp_Image_2026-11-28_at_19.07.12__1_-removebg-preview.png', tone: '#f2e9eb', pixelated: true },
+  { name: 'Permata pixel', src: 'src/images/assets/WhatsApp_Image_2026-11-28_at_19.07.28-removebg-preview.png', tone: '#f1edf2', pixelated: true },
+  { name: 'Kelelawar pixel', src: 'src/images/assets/WhatsApp_Image_2026-11-28_at_19.07.29-removebg-preview.png', tone: '#efeff1', pixelated: true },
+  { name: 'Jaring neon', src: 'src/images/assets/pixel_art_spider_web_icon_on_white_background-removebg-preview.png', tone: '#edf1e8', pixelated: true, imageFilter: 'hue-rotate(85deg) saturate(1.4)' }
+];
+
 const board = document.querySelector('#board');
 const moveOutput = document.querySelector('#moves');
+const movesLabel = document.querySelector('#movesLabel');
 const timeOutput = document.querySelector('#time');
 const pairOutput = document.querySelector('#pairs');
 let boardDifficulty = 'normal';
@@ -20,6 +36,33 @@ const winMessage = document.querySelector('#winMessage');
 const winTitle = document.querySelector('#winTitle');
 const winEyebrow = document.querySelector('#winEyebrow');
 const winSparkle = document.querySelector('#winSparkle');
+const gameFooter = document.querySelector('#gameFooter');
+const restartButton = document.querySelector('#restart');
+const backToMenuButton = document.querySelector('#backToMenu');
+const defaultRestartMarkup = restartButton.innerHTML;
+const defaultBackLabel = backToMenuButton.textContent;
+const defaultBackAriaLabel = backToMenuButton.getAttribute('aria-label');
+const playAgainButton = document.querySelector('#playAgain');
+const resultMenuButton = document.querySelector('#resultMenu');
+const defaultPlayAgainMarkup = playAgainButton.innerHTML;
+const defaultResultMenuLabel = resultMenuButton.textContent;
+const sequenceHud = document.querySelector('#sequenceHud');
+const sequenceGameLevel = document.querySelector('#sequenceGameLevel');
+const sequenceAccuracyOutput = document.querySelector('#sequenceAccuracy');
+const sequenceProgressOutput = document.querySelector('#sequenceProgress');
+const sequenceStatus = document.querySelector('#sequenceStatus');
+const sequenceGrid = document.querySelector('#sequenceLevelGrid');
+const sequenceBestLabel = document.querySelector('#sequenceBestLabel');
+const sequenceSelectedLabel = document.querySelector('#sequenceSelectedLabel');
+const sequenceMilestone = document.querySelector('#sequenceMilestone');
+const sequenceChallenge = document.querySelector('#sequenceChallenge');
+const sequenceLengthPreview = document.querySelector('#sequenceLengthPreview');
+const sequenceTempoPreview = document.querySelector('#sequenceTempoPreview');
+const startSequenceButton = document.querySelector('#startSequenceLevel');
+const pageTitle = document.querySelector('#page-title');
+const introEyebrow = document.querySelector('.intro .eyebrow');
+const introCopy = document.querySelector('.intro .intro-copy');
+const defaultIntro = { title: pageTitle.innerHTML, eyebrow: introEyebrow.textContent, copy: introCopy.textContent };
 const feedbackToast = document.querySelector('#feedbackToast');
 const turnStrip = document.querySelector('#turnStrip');
 const turnLabel = document.querySelector('#turnLabel');
@@ -49,6 +92,17 @@ let inputBlockedUntil = 0;
 let feedbackTimer = null;
 let pendingCard = null;
 let pendingCardTimer = null;
+let sequenceLevel = 1;
+let sequenceSelectedLevel = 1;
+let sequencePattern = [];
+let sequenceInputIndex = 0;
+let sequenceInputCount = 0;
+let sequenceCorrectInputs = 0;
+let sequenceScore = 0;
+let sequenceInputEnabled = false;
+let sequenceLevelPassed = false;
+const sequenceProgressKey = 'pairly-sequence-highest-completed';
+let sequenceHighestCompleted = readSequenceProgress();
 
 function showFeedback(message, type) {
   if (!feedbackToast) return;
@@ -92,6 +146,48 @@ const menuTips = {
   }
 };
 
+const sequenceLengths = [3, 3, 4, 4, 5, 6, 6, 7, 7, 8, 8, 8, 9, 9, 10, 10, 11, 11, 12, 13];
+const sequenceIntervals = [850, 850, 830, 810, 790, 740, 720, 700, 680, 660, 620, 590, 560, 530, 500, 460, 430, 400, 370, 340];
+const sequenceMilestones = ['Beginner', 'Intermediate', 'Advanced', 'Master'];
+
+function readSequenceProgress() {
+  try {
+    const saved = Number(window.localStorage.getItem(sequenceProgressKey)) || 0;
+    return Math.min(20, Math.max(0, Math.floor(saved)));
+  } catch {
+    return 0;
+  }
+}
+
+function saveSequenceProgress() {
+  try {
+    window.localStorage.setItem(sequenceProgressKey, String(sequenceHighestCompleted));
+  } catch {
+    // Progress still works for this session if storage is unavailable.
+  }
+}
+
+function getSequenceConfig(level) {
+  const index = Math.min(20, Math.max(1, level)) - 1;
+  const group = Math.floor(index / 5);
+  const length = sequenceLengths[index];
+  const interval = sequenceIntervals[index];
+  const challenges = [
+    `Kenali urutan pendek: ${length} langkah yang tampil satu per satu.`,
+    `Urutan mulai panjang: ingat ${length} langkah tanpa tertukar.`,
+    `Tempo semakin cepat: ulangi ${length} langkah dengan fokus.`,
+    `Urutan panjang dan cepat: hafalkan ${length} langkah dengan tepat.`
+  ];
+  return {
+    level: index + 1,
+    length,
+    interval,
+    flash: Math.max(150, Math.round(interval * 0.52)),
+    milestone: sequenceMilestones[group],
+    challenge: challenges[group]
+  };
+}
+
 function shuffle(items) {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) {
@@ -116,19 +212,18 @@ function startTimer() {
   started = true;
   timerId = window.setInterval(() => {
     seconds += 1;
-    if (gameMode !== 'solo') {
-      if (gameMode === 'computer') {
-        playerTimes[currentPlayer - 1] = Math.max(0, playerTimes[currentPlayer - 1] - 1);
-        if (playerTimes[currentPlayer - 1] === 0) {
-          timeOutput.textContent = formatTime(seconds);
-          updateTurnDisplay();
-          window.clearInterval(timerId);
-          finishGame(currentPlayer);
-          return;
-        }
-      } else {
-        playerTimes[currentPlayer - 1] += 1;
+    if (gameMode === 'computer') {
+      playerTimes[currentPlayer - 1] = Math.max(0, playerTimes[currentPlayer - 1] - 1);
+      if (playerTimes[currentPlayer - 1] === 0) {
+        timeOutput.textContent = formatTime(seconds);
+        updateTurnDisplay();
+        window.clearInterval(timerId);
+        finishGame(currentPlayer);
+        return;
       }
+      updateTurnDisplay();
+    } else if (gameMode === 'local') {
+      playerTimes[currentPlayer - 1] += 1;
       updateTurnDisplay();
     }
     timeOutput.textContent = formatTime(seconds);
@@ -211,17 +306,17 @@ function pickCard(card) {
 
 function playerLabel(player) {
   if (player === 1) return playerName;
-  return gameMode === 'computer' ? 'Komputer' : 'Pemain 2';
+  return gameMode === 'computer' ? 'Bot' : 'Pemain 2';
 }
 
 function updateTurnDisplay() {
-  if (gameMode === 'solo') {
+  if (gameMode === 'solo' || gameMode === 'sequence') {
     turnStrip.hidden = true;
     return;
   }
   turnStrip.hidden = false;
   turnLabel.textContent = computerThinking && gameMode === 'computer' && currentPlayer === 2
-    ? 'Komputer sedang memilih kartu...'
+    ? 'Bot sedang memilih kartu...'
     : `Giliran ${currentPlayer === 1 ? 'kamu' : playerLabel(currentPlayer)}`;
   scoreNameOne.textContent = playerLabel(1);
   scoreNameTwo.textContent = playerLabel(2);
@@ -302,6 +397,7 @@ function finishGame(timeoutPlayer = null) {
   clearPendingCardClick();
   gameOver = true;
   computerThinking = false;
+  winOverlay.classList.remove('is-sequence-success');
   const victoryLabel = (winner) => {
     if (winner === 1) return 'KAMU MENANG';
     return 'GAME OVER';
@@ -354,12 +450,14 @@ function newGame() {
   scores = [0, 0];
   playerTimes = gameMode === 'computer' ? [getTimeLimit(), getTimeLimit()] : [0, 0];
   computerMemory = new Map();
+  restoreGameIntro();
+  winOverlay.classList.remove('is-sequence-success');
   winOverlay.hidden = true;
   moveOutput.textContent = '00';
   timeOutput.textContent = '00:00';
 
   const pairCount = boardDifficulty === 'easy' ? 6 : boardDifficulty === 'hard' ? 12 : 8;
-  const cards = shuffle(imageDeck.slice(0, pairCount).flatMap((item, index) => [
+  const cards = shuffle(getSelectedDeck().slice(0, pairCount).flatMap((item, index) => [
     { ...item, id: `${index}-a` }, { ...item, id: `${index}-b` }
   ]));
 
@@ -378,7 +476,7 @@ function newGame() {
     button.setAttribute('aria-label', `Pratinjau kartu ${index + 1}: ${item.name}`);
     button.setAttribute('aria-pressed', 'true');
     const picture = item.src
-      ? `<img class="card-image" src="${item.src}" alt="">`
+      ? `<img class="card-image${item.pixelated ? ' pixelated-image' : ''}" src="${item.src}" alt=""${item.imageFilter ? ` style="filter:${item.imageFilter}"` : ''}>`
       : `<span class="card-emoji">${item.face}</span>`;
     button.innerHTML = `<span class="card-inner"><span class="card-face card-back" aria-hidden="true"></span><span class="card-face card-front" style="--tone:${item.tone}" aria-hidden="true">${picture}</span></span>`;
     button.addEventListener('click', handleCardClick);
@@ -422,8 +520,17 @@ function newGame() {
   }, 500);
 }
 
-document.querySelector('#restart').addEventListener('click', newGame);
-document.querySelector('#playAgain').addEventListener('click', newGame);
+restartButton.addEventListener('click', () => {
+  if (gameMode === 'sequence') startSequenceGame(sequenceLevel);
+  else newGame();
+});
+document.querySelector('#playAgain').addEventListener('click', () => {
+  if (gameMode !== 'sequence') {
+    newGame();
+    return;
+  }
+  startSequenceGame(sequenceLevelPassed && sequenceLevel < 20 ? sequenceLevel + 1 : sequenceLevel);
+});
 document.querySelector('#resultMenu').addEventListener('click', returnToMenu);
 aiDifficulty.addEventListener('change', updateMenuTip);
 timeControl.addEventListener('change', updateMenuTip);
@@ -468,10 +575,17 @@ loginForm.addEventListener('input', () => {
 
 const mainMenu = document.querySelector('#mainMenu');
 const setupPage = document.querySelector('#setupPage');
+const sequencePage = document.querySelector('#sequencePage');
 const gameScreen = document.querySelector('#gameScreen');
 const modeOptions = [...document.querySelectorAll('.mode-option')];
 const gameModeOptions = [...document.querySelectorAll('.play-mode')];
 const setupPreviewCount = document.querySelector('#setupPreviewCount');
+const cardTheme = document.querySelector('#cardTheme');
+const setupPreviewFaces = [...document.querySelectorAll('.setup-preview-board .preview-card-face')];
+
+function getSelectedDeck() {
+  return cardTheme?.value === 'pixelated' ? pixelatedDeck : imageDeck;
+}
 
 function clearGameModeSelection() {
   gameModeOptions.forEach((item) => {
@@ -483,6 +597,7 @@ function clearGameModeSelection() {
 function showAppPage(page) {
   mainMenu.hidden = page !== 'menu';
   setupPage.hidden = page !== 'setup';
+  sequencePage.hidden = page !== 'sequence';
   gameScreen.hidden = page !== 'game';
 }
 
@@ -491,24 +606,268 @@ function updateSetupPreviewCount() {
   setupPreviewCount.textContent = `${cardCount} KARTU`;
 }
 
+function updateSetupPreviewTheme() {
+  const deck = getSelectedDeck();
+  setupPreviewFaces.forEach((previewCard, index) => {
+    const item = deck[Math.floor(index / 2) % deck.length];
+    previewCard.replaceChildren();
+    if (item.src) {
+      const image = document.createElement('img');
+      image.className = 'preview-theme-image';
+      image.src = item.src;
+      image.alt = '';
+      if (item.imageFilter) image.style.filter = item.imageFilter;
+      previewCard.append(image);
+    } else {
+      previewCard.textContent = item.face;
+    }
+  });
+}
+
+function updateSequenceLevelPreview() {
+  const config = getSequenceConfig(sequenceSelectedLevel);
+  sequenceSelectedLabel.textContent = String(config.level);
+  sequenceMilestone.textContent = config.milestone;
+  sequenceChallenge.textContent = config.challenge;
+  sequenceLengthPreview.textContent = `${config.length} ketukan`;
+  sequenceTempoPreview.textContent = config.interval >= 700 ? 'Santai' : config.interval >= 500 ? 'Cepat' : 'Sangat cepat';
+  startSequenceButton.innerHTML = `Mulai Level ${config.level} <span aria-hidden="true">→</span>`;
+}
+
+function renderSequenceLevels() {
+  const unlockedThrough = Math.min(20, sequenceHighestCompleted + 1);
+  sequenceBestLabel.textContent = `Tertinggi ${sequenceHighestCompleted}/20 · Terbuka sampai ${unlockedThrough}/20`;
+  sequenceGrid.innerHTML = '';
+  for (let level = 1; level <= 20; level += 1) {
+    const unlocked = level <= unlockedThrough;
+    const complete = level <= sequenceHighestCompleted;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'sequence-level-button';
+    button.classList.toggle('is-complete', complete);
+    button.classList.toggle('is-selected', level === sequenceSelectedLevel);
+    button.disabled = !unlocked;
+    button.setAttribute('aria-pressed', String(level === sequenceSelectedLevel));
+    button.setAttribute('aria-label', `Level ${level}, ${getSequenceConfig(level).milestone}${complete ? ', selesai' : unlocked ? ', terbuka' : ', terkunci'}`);
+    button.innerHTML = `<span>${level}</span><small>${complete ? '✓' : unlocked ? '·' : '🔒'}</small>`;
+    button.addEventListener('click', () => {
+      sequenceSelectedLevel = level;
+      sequenceGrid.querySelectorAll('.sequence-level-button').forEach((item) => {
+        const selected = item === button;
+        item.classList.toggle('is-selected', selected);
+        item.setAttribute('aria-pressed', String(selected));
+      });
+      updateSequenceLevelPreview();
+    });
+    sequenceGrid.append(button);
+  }
+  updateSequenceLevelPreview();
+}
+
+function openSequencePage() {
+  sequenceSelectedLevel = Math.min(sequenceHighestCompleted + 1, 20) || 1;
+  renderSequenceLevels();
+  showAppPage('sequence');
+  sequenceGrid.querySelector('.is-selected')?.focus();
+}
+
+function updateSequenceHud() {
+  const accuracy = sequenceInputCount
+    ? Math.round((sequenceCorrectInputs / sequenceInputCount) * 100)
+    : 100;
+  sequenceAccuracyOutput.textContent = `${accuracy}%`;
+  sequenceProgressOutput.textContent = `${sequenceInputIndex} / ${sequencePattern.length}`;
+  moveOutput.textContent = String(sequenceScore);
+}
+
+async function playSequence(thisGame) {
+  sequenceInputEnabled = false;
+  sequenceStatus.textContent = 'Perhatikan urutannya...';
+  const wait = (duration) => new Promise((resolve) => window.setTimeout(resolve, duration));
+  await wait(550);
+  for (const padIndex of sequencePattern) {
+    if (thisGame !== gameId || gameOver) return;
+    const pad = board.querySelector(`[data-sequence-index="${padIndex}"]`);
+    if (!pad) return;
+    pad.classList.add('is-sequence-active');
+    await wait(getSequenceConfig(sequenceLevel).flash);
+    pad.classList.remove('is-sequence-active');
+    await wait(Math.max(70, getSequenceConfig(sequenceLevel).interval - getSequenceConfig(sequenceLevel).flash));
+  }
+  if (thisGame !== gameId || gameOver) return;
+  sequenceInputEnabled = true;
+  board.querySelectorAll('.sequence-pad').forEach((pad) => { pad.disabled = false; });
+  sequenceStatus.textContent = 'Giliranmu. Ulangi urutannya.';
+}
+
+function updateSequenceIntro(level) {
+  introEyebrow.textContent = `MEMORY SEQUENCE · LEVEL ${level}`;
+  pageTitle.innerHTML = 'Perhatikan urutannya.<br><span>Ulangi dengan tepat.</span>';
+  introCopy.textContent = 'Tonton kartu yang menyala, lalu tekan dengan urutan yang sama.';
+}
+
+function restoreGameIntro() {
+  pageTitle.innerHTML = defaultIntro.title;
+  introEyebrow.textContent = defaultIntro.eyebrow;
+  introCopy.textContent = defaultIntro.copy;
+  movesLabel.textContent = 'LANGKAH';
+  restartButton.innerHTML = defaultRestartMarkup;
+  backToMenuButton.textContent = defaultBackLabel;
+  backToMenuButton.setAttribute('aria-label', defaultBackAriaLabel);
+  playAgainButton.innerHTML = defaultPlayAgainMarkup;
+  resultMenuButton.textContent = defaultResultMenuLabel;
+  sequenceHud.hidden = true;
+  gameFooter.hidden = false;
+  board.classList.remove('sequence-board');
+}
+
+function startSequenceGame(level) {
+  sequenceLevel = Math.min(20, Math.max(1, level));
+  sequenceSelectedLevel = sequenceLevel;
+  gameMode = 'sequence';
+  gameId += 1;
+  const thisGame = gameId;
+  clearPendingCardClick();
+  window.clearInterval(timerId);
+  timerId = null;
+  firstCard = null;
+  locked = true;
+  started = false;
+  seconds = 0;
+  moves = 0;
+  matched = 0;
+  gameOver = false;
+  computerThinking = false;
+  inputBlockedUntil = 0;
+  sequenceInputEnabled = false;
+  sequenceLevelPassed = false;
+  sequenceInputIndex = 0;
+  sequenceInputCount = 0;
+  sequenceCorrectInputs = 0;
+  sequenceScore = 0;
+  const config = getSequenceConfig(sequenceLevel);
+  sequencePattern = Array.from({ length: config.length }, () => Math.floor(Math.random() * Math.min(9, imageDeck.length)));
+  winOverlay.hidden = true;
+  winOverlay.classList.remove('is-sequence-success');
+  winEyebrow.textContent = 'LEVEL CLEAR';
+  winTitle.textContent = 'Semua ketemu.';
+  winSparkle.textContent = '✳';
+  winMessage.textContent = 'Kamu menyelesaikan permainan.';
+  playAgainButton.innerHTML = defaultPlayAgainMarkup;
+  resultMenuButton.textContent = defaultResultMenuLabel;
+  updateSequenceIntro(sequenceLevel);
+  movesLabel.textContent = 'SKOR';
+  moveOutput.textContent = '0';
+  timeOutput.textContent = '00:00';
+  sequenceGameLevel.textContent = String(sequenceLevel);
+  sequenceHud.hidden = false;
+  sequenceStatus.textContent = 'Siap melihat urutannya...';
+  sequenceProgressOutput.textContent = `0 / ${config.length}`;
+  sequenceAccuracyOutput.textContent = '100%';
+  gameFooter.hidden = true;
+  turnStrip.hidden = true;
+  board.classList.add('sequence-board');
+  board.dataset.size = 'sequence';
+  board.innerHTML = '';
+  imageDeck.slice(0, 9).forEach((item, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'card sequence-pad';
+    button.dataset.sequenceIndex = String(index);
+    button.setAttribute('aria-label', `Pilihan ${item.name}`);
+    button.setAttribute('aria-pressed', 'false');
+    button.disabled = true;
+    button.innerHTML = `<span class="sequence-pad-content">${item.face}</span>`;
+    button.addEventListener('click', handleSequencePadClick);
+    board.append(button);
+  });
+  backToMenuButton.textContent = '← Level';
+  backToMenuButton.setAttribute('aria-label', 'Kembali ke daftar level');
+  restartButton.innerHTML = 'Ulang level <span aria-hidden="true">↻</span>';
+  showAppPage('game');
+  void playSequence(thisGame);
+}
+
+function handleSequencePadClick(event) {
+  if (gameOver || !sequenceInputEnabled) return;
+  startTimer();
+  const pad = event.currentTarget;
+  const pickedIndex = Number(pad.dataset.sequenceIndex);
+  sequenceInputCount += 1;
+  pad.classList.add('is-sequence-active');
+  window.setTimeout(() => pad.classList.remove('is-sequence-active'), 180);
+  if (pickedIndex !== sequencePattern[sequenceInputIndex]) {
+    updateSequenceHud();
+    sequenceStatus.textContent = 'Urutannya belum tepat.';
+    finishSequenceLevel(false);
+    return;
+  }
+  sequenceInputIndex += 1;
+  sequenceCorrectInputs += 1;
+  sequenceScore += 100;
+  updateSequenceHud();
+  if (sequenceInputIndex === sequencePattern.length) {
+    sequenceScore += sequenceLevel * 25;
+    updateSequenceHud();
+    finishSequenceLevel(true);
+    return;
+  }
+  sequenceStatus.textContent = `Benar. Lanjutkan urutan ${sequenceInputIndex} dari ${sequencePattern.length}.`;
+}
+
+function finishSequenceLevel(passed) {
+  window.clearInterval(timerId);
+  timerId = null;
+  gameOver = true;
+  sequenceInputEnabled = false;
+  sequenceLevelPassed = passed;
+  board.querySelectorAll('.sequence-pad').forEach((pad) => { pad.disabled = true; });
+  if (passed) {
+    sequenceHighestCompleted = Math.max(sequenceHighestCompleted, sequenceLevel);
+    saveSequenceProgress();
+    sequenceSelectedLevel = Math.min(sequenceLevel + 1, 20);
+    renderSequenceLevels();
+    winOverlay.classList.add('is-sequence-success');
+    winEyebrow.textContent = 'LEVEL CLEAR';
+    winTitle.textContent = sequenceLevel === 20 ? 'Master Sequence!' : `Level ${sequenceLevel} selesai!`;
+    winSparkle.textContent = '✦';
+    winMessage.textContent = `Skor ${sequenceScore} · Akurasi ${sequenceAccuracyOutput.textContent} · ${sequencePattern.length} langkah. Level tertinggi: ${sequenceHighestCompleted}/20.`;
+    playAgainButton.textContent = sequenceLevel < 20 ? `Lanjut Level ${sequenceLevel + 1} →` : 'Mainkan ulang';
+  } else {
+    winOverlay.classList.remove('is-sequence-success');
+    winEyebrow.textContent = 'URUTAN TERLEWAT';
+    winTitle.textContent = `Coba lagi, Level ${sequenceLevel}`;
+    winSparkle.textContent = '↻';
+    winMessage.textContent = `Skor ${sequenceScore} · Akurasi ${sequenceAccuracyOutput.textContent} · ${sequenceInputIndex} dari ${sequencePattern.length} langkah benar. Level tertinggi: ${sequenceHighestCompleted}/20.`;
+    playAgainButton.textContent = 'Ulangi level';
+  }
+  resultMenuButton.textContent = 'Pilih level';
+  winOverlay.hidden = false;
+  playAgainButton.focus();
+}
+
 gameModeOptions.forEach((option) => {
   option.addEventListener('click', () => {
     gameMode = option.dataset.gameMode;
+    gameModeOptions.forEach((item) => {
+      const selected = item === option;
+      item.classList.toggle('is-selected', selected);
+      item.setAttribute('aria-pressed', String(selected));
+    });
+    if (gameMode === 'sequence') {
+      openSequencePage();
+      return;
+    }
     const setupCopy = {
       solo: { label: 'SENDIRI', title: 'Main sendiri', description: 'Pilih jumlah kartu, lalu cari semua pasanganya.' },
       local: { label: 'DENGAN TEMAN', title: 'Bermain dengan teman', description: 'Pilih papan. Kalian akan bergilir di device yang sama.' },
-      computer: { label: 'LAWAN BOT', title: 'Lawan komputer', description: 'Atur papan, kemampuan bot, dan batas waktu permainan.' }
+      computer: { label: 'LAWAN BOT', title: 'Lawan bot', description: 'Atur papan, kemampuan bot, dan batas waktu permainan.' }
     }[gameMode];
     updateMenuTip();
     document.querySelector('#computerSettings').hidden = gameMode !== 'computer';
     document.querySelector('#setupModeLabel').textContent = setupCopy.label;
     document.querySelector('#setupTitle').textContent = setupCopy.title;
     document.querySelector('#setupDescription').textContent = setupCopy.description;
-    gameModeOptions.forEach((item) => {
-      const selected = item === option;
-      item.classList.toggle('is-selected', selected);
-      item.setAttribute('aria-pressed', String(selected));
-    });
     showAppPage('setup');
     document.querySelector('#setupTitle').focus();
   });
@@ -527,10 +886,19 @@ modeOptions.forEach((option) => {
   });
 });
 
+cardTheme.addEventListener('change', updateSetupPreviewTheme);
+updateSetupPreviewTheme();
+
 document.querySelector('#startGame').addEventListener('click', () => {
   newGame();
   showAppPage('game');
   document.querySelector('#board .card')?.focus();
+});
+startSequenceButton.addEventListener('click', () => startSequenceGame(sequenceSelectedLevel));
+document.querySelector('#sequenceBack').addEventListener('click', () => {
+  showAppPage('menu');
+  clearGameModeSelection();
+  document.querySelector('#menuTitle').focus();
 });
 
 function returnToMenu() {
@@ -539,6 +907,15 @@ function returnToMenu() {
   window.clearInterval(timerId);
   timerId = null;
   winOverlay.hidden = true;
+  winOverlay.classList.remove('is-sequence-success');
+  if (gameMode === 'sequence') {
+    gameOver = false;
+    sequenceInputEnabled = false;
+    renderSequenceLevels();
+    showAppPage('sequence');
+    sequenceGrid.querySelector('.is-selected')?.focus();
+    return;
+  }
   showAppPage('menu');
   modeOptions.forEach((item) => {
     const selected = item.dataset.mode === boardDifficulty;
@@ -554,3 +931,55 @@ document.querySelector('#setupBack').addEventListener('click', () => {
   document.querySelector('#menuTitle').focus();
 });
 document.querySelector('#backToMenu').addEventListener('click', returnToMenu);
+
+const menuPreview = document.querySelector('#menuPlaceholder');
+const menuPreviewCards = [...document.querySelectorAll('#menuPlaceholder .preview-card')];
+const previewWait = (duration) => new Promise((resolve) => window.setTimeout(resolve, duration));
+
+function setPreviewCard(index, { flipped = true, matched = false, mismatch = false } = {}) {
+  const card = menuPreviewCards[index];
+  if (!card) return;
+  card.classList.toggle('is-preview-flipped', flipped);
+  card.classList.toggle('is-preview-matched', matched);
+  card.classList.toggle('preview-match-pop', matched);
+  card.classList.toggle('is-preview-mismatch', mismatch);
+}
+
+async function playMenuPreview() {
+  while (menuPreview?.isConnected) {
+    if (document.hidden || menuPreview.hidden) {
+      await previewWait(500);
+      continue;
+    }
+
+    menuPreviewCards.forEach((_, index) => setPreviewCard(index, { flipped: false, matched: false, mismatch: false }));
+
+    // A mismatched guess flips back before the successful pairs are shown.
+    setPreviewCard(0);
+    await previewWait(480);
+    setPreviewCard(3);
+    setPreviewCard(0, { mismatch: true });
+    setPreviewCard(3, { mismatch: true });
+    await previewWait(650);
+    setPreviewCard(0, { flipped: false });
+    setPreviewCard(3, { flipped: false });
+    await previewWait(380);
+
+    // Three matching pairs reveal one by one and stay visible until the loop resets.
+    const previewMatch = async (first, second) => {
+      setPreviewCard(first);
+      await previewWait(190);
+      setPreviewCard(second);
+      await previewWait(260);
+      setPreviewCard(first, { matched: true });
+      setPreviewCard(second, { matched: true });
+      await previewWait(650);
+    };
+    await previewMatch(5, 6);
+    await previewMatch(8, 3);
+    await previewMatch(11, 0);
+    await previewWait(1550);
+  }
+}
+
+playMenuPreview();

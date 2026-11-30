@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f4ec">
-  <title>Pairly — Memory Game</title>
+  <title>Pairly</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -42,7 +42,6 @@
   <main class="app-shell" id="gameApp" hidden>
     <header class="topbar">
       <a class="brand" href="#" aria-label="Pairly, beranda"><span class="brand-mark">✳</span> pairly<span class="brand-dot">.</span></a>
-      <div class="top-note"><span class="live-dot"></span> LATIHAN OTAK HARI INI</div>
     </header>
 
     <section class="main-menu" id="mainMenu" aria-labelledby="menuTitle">
@@ -54,7 +53,8 @@
           <div class="mode-list game-mode-list" role="group" aria-label="Mode permainan">
             <button class="play-mode" type="button" data-game-mode="solo" aria-pressed="false"><span class="mode-icon">◉</span><span class="mode-name">Main sendiri<small class="mode-subtitle">Cari semua pasangan</small></span><span class="mode-arrow">↗</span></button>
             <button class="play-mode" type="button" data-game-mode="local" aria-pressed="false"><span class="mode-icon">♧</span><span class="mode-name">Multiplayer<small class="mode-subtitle">Gantian di perangkat yang sama</small></span><span class="mode-arrow">↗</span></button>
-            <button class="play-mode" type="button" data-game-mode="computer" aria-pressed="false"><span class="mode-icon">✳</span><span class="mode-name">Lawan bot<small class="mode-subtitle">Tantang komputer bergiliran</small></span><span class="mode-arrow">↗</span></button>
+            <button class="play-mode" type="button" data-game-mode="computer" aria-pressed="false"><span class="mode-icon">✳</span><span class="mode-name">Lawan bot<small class="mode-subtitle">Tantang bot bergiliran</small></span><span class="mode-arrow">↗</span></button>
+            <button class="play-mode" type="button" data-game-mode="sequence" aria-pressed="false"><span class="mode-icon">⌁</span><span class="mode-name">Memory Sequence<small class="mode-subtitle">Ingat urutan, buka 20 level</small></span><span class="mode-arrow">↗</span></button>
           </div>
           <div class="menu-identity" aria-label="Pairly, permainan memori">
             <span class="identity-mark" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -62,11 +62,23 @@
           </div>
         </div>
         <div class="menu-placeholder" id="menuPlaceholder" aria-live="polite">
-          <div class="preview-board" aria-hidden="true">
-            <span class="preview-card preview-card-back">✳</span><span class="preview-card preview-card-face">🍋</span><span class="preview-card preview-card-face">🍋</span>
-            <span class="preview-card preview-card-back">✳</span><span class="preview-card preview-card-face">🍓</span><span class="preview-card preview-card-back">✳</span>
+          <div class="preview-topline">
+            <span>PAIRLY ARENA</span>
           </div>
-          <div class="preview-caption"><strong>Ingat. Cocokkan. Menang.</strong><p>Pilih mode sesukamu untuk mulai bermain!.</p></div>
+          <div class="menu-preview-content">
+          <div class="preview-board" aria-hidden="true">
+            <span class="preview-card" data-preview-face="🍋"><span class="preview-card-inner"><span class="preview-card-back">✳</span><span class="preview-card-front">🍋</span></span></span><span class="preview-card" data-preview-face="🍐"><span class="preview-card-inner"><span class="preview-card-back">✳</span><span class="preview-card-front">🍐</span></span></span><span class="preview-card" data-preview-face="🍇"><span class="preview-card-inner"><span class="preview-card-back">✳</span><span class="preview-card-front">🍇</span></span></span><span class="preview-card" data-preview-face="🍓"><span class="preview-card-inner"><span class="preview-card-back">✳</span><span class="preview-card-front">🍓</span></span></span>
+            <span class="preview-card" data-preview-face="🍒"><span class="preview-card-inner"><span class="preview-card-back">✳</span><span class="preview-card-front">🍒</span></span></span><span class="preview-card" data-preview-face="🍊"><span class="preview-card-inner"><span class="preview-card-back">✳</span><span class="preview-card-front">🍊</span></span></span><span class="preview-card" data-preview-face="🍊"><span class="preview-card-inner"><span class="preview-card-back">✳</span><span class="preview-card-front">🍊</span></span></span><span class="preview-card" data-preview-face="🥝"><span class="preview-card-inner"><span class="preview-card-back">✳</span><span class="preview-card-front">🥝</span></span></span>
+            <span class="preview-card" data-preview-face="🍓"><span class="preview-card-inner"><span class="preview-card-back">✳</span><span class="preview-card-front">🍓</span></span></span><span class="preview-card" data-preview-face="🍉"><span class="preview-card-inner"><span class="preview-card-back">✳</span><span class="preview-card-front">🍉</span></span></span><span class="preview-card" data-preview-face="🍍"><span class="preview-card-inner"><span class="preview-card-back">✳</span><span class="preview-card-front">🍍</span></span></span><span class="preview-card" data-preview-face="🍋"><span class="preview-card-inner"><span class="preview-card-back">✳</span><span class="preview-card-front">🍋</span></span></span>
+          </div>
+          <div class="preview-caption">
+            <span class="preview-kicker">CASUAL MATCH</span>
+            <strong>Perhatikan.<br>Cocokkan.</strong>
+            <p>Samakan kedua kartu, dan temukan pasangan lainnya.</p>
+            <div class="preview-mini-stats"><span><small>MODE</small><b>easy</b></span><span><small>KARTU</small><b>12</b></span></div>
+          </div>
+          </div>
+          <div class="preview-bottomline"><span>Racik ingatanmu.</span></div>
           <div class="preview-progress"><span></span></div>
         </div>
       </div>
@@ -86,6 +98,9 @@
           <button class="mode-option is-selected" type="button" data-mode="normal" aria-pressed="true"><span class="mode-icon">✳</span><span class="mode-name">Normal<small>16 kartu · 8 pasangan, jumlah kotak normal</small></span><span class="mode-arrow">↗</span></button>
           <button class="mode-option" type="button" data-mode="hard" aria-pressed="false"><span class="mode-icon">✦</span><span class="mode-name">Harder<small>24 kartu · 12 pasangan, jumlah kotak lebih kompleks</small></span><span class="mode-arrow">↗</span></button>
         </div>
+        <label class="setting-field theme-setting" for="cardTheme"><span>Tema gambar</span>
+          <select id="cardTheme"><option value="fruit" selected>Buah</option><option value="pixelated">Pixelated</option></select>
+        </label>
         <div class="computer-settings" id="computerSettings" hidden>
           <div class="mode-heading"><span class="stat-label">PENGATURAN BOT</span><span class="key-icon">⚙</span></div>
           <label class="setting-field" for="aiDifficulty"><span>Kesulitan</span>
@@ -111,6 +126,35 @@
       </aside>
     </section>
 
+    <section class="sequence-page" id="sequencePage" aria-labelledby="sequenceTitle" hidden>
+      <header class="sequence-page-heading">
+        <button class="menu-back" id="sequenceBack" type="button">← Pilih mode</button>
+        <p class="eyebrow">PAIRLY <span>—</span> PROGRESSION</p>
+        <h1 id="sequenceTitle">Memory<br><span>Sequence.</span></h1>
+        <p class="sequence-page-copy">20 level. Perhatikan ketukannya, fokus dan ulangi.</p>
+      </header>
+      <div class="sequence-level-layout">
+        <section class="sequence-level-section" aria-label="Daftar level">
+          <div class="sequence-progress-line">
+            <span>PROGRES LEVEL</span>
+            <strong id="sequenceBestLabel">Level tertinggi: 0 / 20</strong>
+          </div>
+          <div class="sequence-level-grid" id="sequenceLevelGrid" role="group" aria-label="Pilih level Memory Sequence"></div>
+          <div class="sequence-milestones" aria-label="Milestone level">
+            <span><i>01–05</i> Beginner</span><span><i>06–10</i> Intermediate</span><span><i>11–15</i> Advanced</span><span><i>16–20</i> Master</span>
+          </div>
+        </section>
+        <aside class="sequence-level-preview" aria-live="polite">
+          <p class="eyebrow">LEVEL TERPILIH</p>
+          <h2>Level <span id="sequenceSelectedLabel">1</span></h2>
+          <strong class="sequence-milestone-name" id="sequenceMilestone">Beginner</strong>
+          <p id="sequenceChallenge">Kenali urutan pendek sebelum menekan kartu.</p>
+          <div class="sequence-preview-metrics"><span>JUMLAH KETUKAN</span><strong id="sequenceLengthPreview">3 ketukan</strong><span>TEMPO</span><strong id="sequenceTempoPreview">Santai</strong></div>
+          <button class="menu-start" id="startSequenceLevel" type="button">Mulai Level 1 <span aria-hidden="true">→</span></button>
+        </aside>
+      </div>
+    </section>
+
     <div id="gameScreen" hidden>
     <section class="intro" aria-labelledby="page-title">
       <p class="eyebrow">PERMAINAN MEMORI <span>—</span> 01</p>
@@ -121,7 +165,7 @@
     <section class="game-panel" aria-label="Permainan memory">
       <div class="game-toolbar">
         <div class="stats" aria-live="polite">
-          <div class="stat"><span class="stat-label">LANGKAH</span><strong id="moves">00</strong></div>
+          <div class="stat"><span class="stat-label" id="movesLabel">LANGKAH</span><strong id="moves">00</strong></div>
           <span class="stat-divider"></span>
           <div class="stat"><span class="stat-label">WAKTU TOTAL</span><strong id="time">00:00</strong></div>
         </div>
@@ -134,12 +178,19 @@
       <div class="turn-strip" id="turnStrip" aria-live="polite" hidden>
         <span class="turn-label" id="turnLabel">Giliran kamu</span>
         <span class="score-chip"><span id="scoreNameOne">Kamu</span><strong id="scoreOne">0</strong><small class="score-time" id="timeOne">⏱ 00:00</small></span>
-        <span class="score-chip"><span id="scoreNameTwo">Komputer</span><strong id="scoreTwo">0</strong><small class="score-time" id="timeTwo">⏱ 00:00</small></span>
+        <span class="score-chip"><span id="scoreNameTwo">Bot</span><strong id="scoreTwo">0</strong><small class="score-time" id="timeTwo">⏱ 00:00</small></span>
+      </div>
+
+      <div class="sequence-hud" id="sequenceHud" aria-live="polite" hidden>
+        <div><span>LEVEL</span><strong id="sequenceGameLevel">1</strong></div>
+        <div><span>AKURASI</span><strong id="sequenceAccuracy">100%</strong></div>
+        <div><span>URUTAN</span><strong id="sequenceProgress">0 / 3</strong></div>
+        <p id="sequenceStatus">Perhatikan urutannya.</p>
       </div>
 
       <div class="feedback-toast" id="feedbackToast" aria-live="polite" aria-atomic="true"></div>
       <div id="board" class="board" aria-label="Papan kartu"></div>
-      <div class="game-footer"><span><span class="key-icon">✦</span> Pasangan ditemukan <strong id="pairs">0 / 8</strong></span><span class="footer-hint">Temukan pasangannya untuk menang</span></div>
+    <div class="game-footer" id="gameFooter"><span><span class="key-icon">✦</span> Pasangan ditemukan <strong id="pairs">0 / 8</strong></span><span class="footer-hint">Temukan pasangannya untuk menang</span></div>
     </section>
 
     <footer class="page-footer"><span>DIBUAT UNTUK MELATIH INGATAN</span><span>AMBIL NAPAS · FOKUS · MAIN</span></footer>
