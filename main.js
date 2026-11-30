@@ -86,9 +86,9 @@ const menuTips = {
     hard: 'Banyak kartu berarti banyak peluang mengingat pilihan temanmu.'
   },
   computer: {
-    easy: 'Komputer mengingat kartu yang pernah terbuka. Manfaatkan ingatanmu juga.',
-    normal: 'Perhatikan kartu yang dibuka komputer, lalu cari pasangan saat giliranmu.',
-    hard: 'Di antara 24 kartu, ingat posisi yang sudah diketahui sebelum giliran berganti.'
+    easy: 'Santai saja, easy mode, ingat posisi kartunya dan menangkan gamenya!',
+    normal: 'Sudah mulai susah nih, manfaatkan ingatan mu dan instingmu.',
+    hard: 'Susah! ingat semua posisi kartu manfaatkan ingatan dan instingmu!'
   }
 };
 
@@ -235,17 +235,25 @@ function updateTurnDisplay() {
 
 function updateMenuTip() {
   const clockHelp = {
-    flash: '30 detik per pemain · tanpa tambahan waktu',
-    rush: '45 detik per pemain · tanpa tambahan waktu',
-    focus: '1 menit per pemain · tanpa tambahan waktu'
+    flash: '30 detik per pemain · tanpa tambahan waktu, mode full focus',
+    rush: '45 detik per pemain · tanpa tambahan waktu, sedikit kelonggaran',
+    focus: '1 menit per pemain · tanpa tambahan waktu, sangat santai'
   }[timeControl.value];
   document.querySelector('#timeControlHelp').textContent = clockHelp;
 
   let tip = menuTips[gameMode]?.[boardDifficulty] || menuTips.solo.normal;
   if (gameMode === 'computer') {
-    const skill = { easy: 'Casual', medium: 'Skilled', hard: 'Expert' }[aiDifficulty.value];
-    const clock = { flash: 'Flash 30 detik', rush: 'Rush 45 detik', focus: 'Focus 1 menit' }[timeControl.value];
-    tip += ` AI ${skill.toLowerCase()} · ${clock}.`;
+    const aiTips = {
+      easy: 'Bot Casual memilih kartu secara acak dan tidak mengingat kartu sebelumnya.',
+      medium: 'Bot Skilled kadang mengingat kartu yang pernah terbuka, jadi manfaatkan tiap giliran.',
+      hard: 'Bot Expert selalu mengingat kartu yang pernah terbuka. Cari pasangan secepat mungkin.'
+    };
+    const timeTips = {
+      flash: 'Flash hanya memberi 30 detik per pemain, jadi pilih pasangan yang paling kamu ingat.',
+      rush: 'Rush memberi 45 detik per pemain. Jaga tempo sambil mengingat posisi kartu.',
+      focus: 'Focus memberi 1 menit per pemain. Gunakan waktu untuk mengamati kartu dengan tenang.'
+    };
+    tip += ` ${aiTips[aiDifficulty.value]} ${timeTips[timeControl.value]}`;
   }
   document.querySelector('#menuTipText').textContent = tip;
 }
@@ -448,7 +456,7 @@ loginForm.addEventListener('submit', (event) => {
 
   playerName = enteredName;
   startWelcomeName.textContent = playerName;
-  startButtonLabel.textContent = `Mulai, ${playerName}`;
+  startButtonLabel.textContent = 'Start';
   document.querySelector('#loginGate').hidden = true;
   document.querySelector('#startPage').hidden = false;
   passwordInput.value = '';
@@ -487,9 +495,9 @@ gameModeOptions.forEach((option) => {
   option.addEventListener('click', () => {
     gameMode = option.dataset.gameMode;
     const setupCopy = {
-      solo: { label: 'SENDIRI', title: 'Main sendiri', description: 'Pilih jumlah kartu, lalu cari semua pasangan.' },
-      local: { label: 'DENGAN TEMAN', title: 'Bermain dengan teman', description: 'Pilih papan. Kalian akan bergiliran di perangkat yang sama.' },
-      computer: { label: 'LAWAN KOMPUTER', title: 'Lawan komputer', description: 'Atur papan, kemampuan komputer, dan batas waktu permainan.' }
+      solo: { label: 'SENDIRI', title: 'Main sendiri', description: 'Pilih jumlah kartu, lalu cari semua pasanganya.' },
+      local: { label: 'DENGAN TEMAN', title: 'Bermain dengan teman', description: 'Pilih papan. Kalian akan bergilir di device yang sama.' },
+      computer: { label: 'LAWAN BOT', title: 'Lawan komputer', description: 'Atur papan, kemampuan bot, dan batas waktu permainan.' }
     }[gameMode];
     updateMenuTip();
     document.querySelector('#computerSettings').hidden = gameMode !== 'computer';

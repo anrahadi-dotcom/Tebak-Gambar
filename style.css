@@ -101,8 +101,8 @@
 
 /* Login and start use a side-by-side game identity and action area */
 .login-gate{grid-template-columns:minmax(0,1.05fr) minmax(380px,.78fr);grid-template-rows:1fr auto;column-gap:clamp(48px,8vw,132px);align-items:center;justify-items:stretch;padding:clamp(28px,5vh,58px) clamp(32px,8vw,128px) 72px}
-.login-gate:before{content:"PASANGAN\A MEMORY GAME";grid-column:1;grid-row:1;justify-self:end;max-width:620px;white-space:pre-line;color:#81955d;font-size:clamp(48px,7vw,96px);font-weight:800;line-height:.96;letter-spacing:-.075em}
-.login-gate:after{content:"Buka kartu. Ingat polanya. Temukan semua pasangannya.";grid-column:1;grid-row:2;justify-self:end;align-self:start;max-width:520px;margin-top:-16px;color:#73776c;font-size:clamp(15px,1.6vw,19px)}
+.login-gate:before{content:"ASAH INGATANMU\A DENGAN GAME";grid-column:1;grid-row:1;justify-self:end;max-width:620px;white-space:pre-line;color:#81955d;font-size:clamp(48px,7vw,96px);font-weight:800;line-height:.96;letter-spacing:-.075em}
+.login-gate:after{content:"Buka kartu. Ingat letaknya. Temukan pasangannya";grid-column:1;grid-row:2;justify-self:end;align-self:start;max-width:520px;margin-top:-16px;color:#73776c;font-size:clamp(15px,1.6vw,19px)}
 .login-card{grid-column:2;grid-row:1 / span 2;justify-self:start;width:min(100%,490px);padding:clamp(30px,4vw,48px)}
 .login-brand{margin-bottom:32px}
 .login-caption{left:50%;bottom:24px;transform:translateX(-50%);white-space:nowrap}
